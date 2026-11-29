@@ -2,7 +2,7 @@
 
 **Category:** Frankenstein
 **Live app:** https://perky-mediumvioletred-giraffe-73.hostingersite.com (no login)
-**Repository:** https://github.com/bliu9881/haunting-report (MIT)
+**Repository:** https://github.com/northpaq/haunting-report (MIT)
 **Built with:** Kiro IDE, TypeScript, Next.js 16, MariaDB (Hostinger), NYC Open Data (Socrata), NYC Geosearch, Gemini, Model Context Protocol
 
 ---
