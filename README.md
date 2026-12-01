@@ -6,6 +6,8 @@ Built with [Kiro](https://kiro.dev) for Kiroween 2026, Frankenstein category. NY
 
 > Records can lag or be incomplete. This is not legal advice or a safety guarantee.
 
+**Live app:** https://perky-mediumvioletred-giraffe-73.hostingersite.com · **Demo video:** https://www.youtube.com/watch?v=UQHhXXxCmYs
+
 The Kiroween write-up, including how Kiro was used, is in [docs/SUBMISSION.md](docs/SUBMISSION.md).
 
 ## What it does
