@@ -118,3 +118,4 @@ From the laptop with `SOCRATA_APP_TOKEN`, against local PostgreSQL 17. NYC Open 
 - Run 2 (query timeout 900 s): crosswalk 2.0 s, PLUTO 23.4 s, violations 632.4 s (318,628 grouped rows, 32 dropped), then HPD complaints for Queens returned HTTP 503 at 22 minutes.
 - The Brooklyn violations aggregate alone took 241 s by curl the same night (5.8 MB), against 14 s on 2026-11-25.
 - Publishing is not the slow part: 172,630 buildings load and swap in 0.7 s locally.
+- After the change to query all five boroughs at once: run 3 and run 4 failed on HTTP 503 (PLUTO). Run 5 (2026-12-03, 05:00 UTC, 13-minute deadline as on Lambda) succeeded in 383.8 s: crosswalk 6 s, PLUTO 47.7 s, violations 162.0 s (318,628 rows), complaints 145.5 s (97,780), evictions 8.4 s (21,560); assembled 172,630 buildings in 0.2 s and published in 0.7 s. Unmatched counts (BBLs not in the PLUTO pull): violations 157,615, complaints 129,921, evictions 7,715.
