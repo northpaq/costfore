@@ -55,6 +55,8 @@ No VPC, no NAT gateway, no Aurora, no Secrets Manager.
 - Removed: `scripts/cron.sh`, `scripts/copy-into-web.mjs`, the root build copy step, `main.ts`'s MariaDB setup (it uses `DATABASE_URL`).
 
 ## Infrastructure (`infra/`, CDK TypeScript)
+All local AWS work (CLI, `cdk diff`/`deploy`, scripts that reach the Amplify database) runs with `AWS_PROFILE=predictif` (account 779227446268, us-east-1). The root `.env` sets it for scripts that load `.env`; `infra/` scripts pass it explicitly. Deployed code never uses a profile: Amplify and the Lambda get credentials from their IAM roles.
+
 One stack, `HauntingRefresh`:
 - Lambda `refresh`: Node runtime, 2048 MB, 900 s timeout, log retention 30 days.
 - Its role: `amplifygen3:Connect` on `arn:aws:amplifygen3:us-east-1:779227446268:app/<app>/environment/production/branch/*` with `aws:ResourceAccount`; `signin:CreateOAuth2Token` on `arn:aws:signin:*:*:service-principal/amplifygen3.amazonaws.com` (Amplify docs); `ssm:GetParameter` on the one parameter, with `kms:Decrypt` through the AWS-managed key.
