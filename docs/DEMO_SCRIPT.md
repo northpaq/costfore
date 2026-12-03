@@ -2,7 +2,7 @@
 
 Judges may stop watching at 3:00, and Presentation is 20% of the score (plus the Best Demo prize). The video must show the app running on your own device, and be public on YouTube. Use no third-party music, or only tracks from the YouTube Audio Library.
 
-Narration is about 390 words, roughly 2:40 at a calm pace. Read it aloud once with a timer before recording.
+Narration is about 360 words, roughly 2:40 at a calm pace. Read it aloud once with a timer before recording.
 
 ---
 
@@ -29,32 +29,32 @@ Narration is about 390 words, roughly 2:40 at a calm pace. Read it aloud once wi
 ### 1. The problem (0:00–0:15)
 **Screen:** home page, still.
 **Say:**
-> In New York, the city already knows whether your next apartment is a nightmare: open hazardous violations, no heat every winter, evictions. It's all public. It's spread across seven datasets that don't even agree on how to name a building. Haunting Report stitches them together.
+> Every New York apartment has a file. Hazardous violations. Winters with no heat. Evictions. It's all public, but it's spread across seven city datasets that don't even agree on what to call a building. Haunting Report stitches them into one record.
 
 ### 2. Search (0:15–0:28)
 **Screen:** type `1248 St Marks Ave, Brooklyn`, press Search. The building page opens.
 **Say:**
-> Type an address. Geosearch finds the building, and if an address is ambiguous, it asks instead of guessing.
+> Type an address. Geosearch finds the building. If the address is ambiguous, it asks you instead of guessing.
 
 ### 3. The spirit board (0:28–0:45)
 **Screen:** hold on "Among its neighbors". The planchette settles on Possessed.
 **Say:**
-> Every night, about 172,000 buildings are scored on hazardous violations per apartment and ranked inside their own neighborhood. This one is 266th of 2,955 in Crown Heights North: more haunted than 90 percent of its neighbors. The board is the summary. The real numbers are right underneath it.
+> Every night, about 172,000 buildings are scored on hazardous violations per apartment, and ranked against their own neighborhood. This one is 266th of 2,955 in Crown Heights North. That's more haunted than 90 percent of its neighbors. The board is the headline. The real numbers sit right underneath.
 
 ### 4. The medium's reading (0:45–1:05)
 **Screen:** scroll to "The medium's reading". Click the `(violations)` link at the end of the second sentence; the page jumps to Open violations.
 **Say:**
-> The medium's reading is an AI summary, but it isn't trusted. It's checked. The server removes any sentence with a number that isn't in the records, or one that gives advice or calls a building safe. Every sentence links to its source.
+> This is the medium's reading, an AI summary. But it isn't trusted, it's checked. The server deletes any sentence with a number that isn't in the records, and any sentence that gives advice or calls a building safe. Every sentence that survives links to its source.
 
 ### 5. The records (1:05–1:22)
 **Screen:** on Open violations, point at "23 class C". Click "Show all 20". Scroll to the complaints tally, with heat/hot water at the top.
 **Say:**
-> Twenty-three immediately hazardous violations open right now, written in plain English instead of legal citations. Complaints by problem: heat and hot water, every winter. Each section loads on its own, so a slow city dataset never holds up the page.
+> Twenty-three immediately hazardous violations are open right now, written in plain English, not legal code. Complaints are grouped by problem. Here, it's heat and hot water, every winter. Each section loads on its own, so one slow city dataset never holds up the page.
 
 ### 6. The neighborhood (1:22–1:35)
 **Screen:** scroll up, click "Crown Heights (North)". Hold on the table, then click #1, 1321 St Johns Place. Its board shows Cursed in red.
 **Say:**
-> Here are the most haunted buildings in the neighborhood. Number one has 169 class C violations in six apartments. Cursed.
+> These are the most haunted buildings in the neighborhood. Number one has 169 class C violations, in just six apartments. Cursed.
 
 ### 7. Honest when there's nothing (1:35–1:48)
 **Screen:** Home, click the example `350 E 88th St, Manhattan`. Hold on the "No housing records on file" notice.
@@ -64,12 +64,12 @@ Narration is about 390 words, roughly 2:40 at a calm pace. Read it aloud once wi
 ### 8. Built with Kiro: specs and steering (1:48–2:18)
 **Screen:** Kiro IDE. Show the `.kiro` tree: six specs and five steering docs. Open `building-linker/requirements.md` and scroll to the note "Confidence is not a usable ranking signal". Then open `steering/deployment.md`.
 **Say:**
-> I built it in Kiro, spec first. Six specs, each with requirements, design and tasks. And the specs changed when the data disagreed. Geosearch's confidence turned out to be 0.8 for every result, right or wrong, so the rule was rewritten to check the actual address, with the reason kept in the spec. Steering docs carry the hard lessons, like every Hostinger deploy surprise. And about sixty property-based tests guard the ranking, the summary checker and privacy.
+> I built this in Kiro, spec first. Six specs, each with requirements, design, and tasks. The specs changed when the data pushed back. Geosearch reports the same confidence score for every match, right or wrong. So the rule was rewritten to check the actual address, and the reason lives in the spec. Steering docs hold the hard lessons, like every Hostinger deploy surprise. And about sixty property-based tests guard the ranking, the summary checker, and privacy.
 
 ### 9. Built with Kiro: MCP (2:18–2:38)
 **Screen:** Kiro chat. Type: `Find 1248 St Marks Ave, Brooklyn and summarize its open violations.` Show the `find_building` and `building_report` tool calls and the answer.
 **Say:**
-> The app ships its own MCP server, so Kiro can query any building straight from chat: find it, read its record, rank its neighbors. No keys needed.
+> The app also ships its own MCP server. From Kiro's chat, I can find any building, read its record, and rank its neighbors. No keys needed.
 
 ### 10. Close (2:38–2:48)
 **Screen:** back to the home page with the logo, or the spirit board.

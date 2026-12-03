@@ -9,3 +9,6 @@ coverage/
 # NOTE: .kiro/ must stay committed. Kiroween judges verify Kiro usage from it.
 *.tsbuildinfo
 next-env.d.ts
+video/out/
+video/voice/
+video/kiro/

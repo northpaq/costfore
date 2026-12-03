@@ -1,0 +1,52 @@
+[
+ {
+  "n": 1,
+  "title": "The problem",
+  "say": "Every New York apartment has a file. Hazardous violations. Winters with no heat. Evictions. It's all public, but it's spread across seven city datasets that don't even agree on what to call a building. Haunting Report stitches them into one record."
+ },
+ {
+  "n": 2,
+  "title": "Search",
+  "say": "Type an address. Geosearch finds the building. If the address is ambiguous, it asks you instead of guessing."
+ },
+ {
+  "n": 3,
+  "title": "The spirit board",
+  "say": "Every night, about 172,000 buildings are scored on hazardous violations per apartment, and ranked against their own neighborhood. This one is 266th of 2,955 in Crown Heights North. That's more haunted than 90 percent of its neighbors. The board is the headline. The real numbers sit right underneath."
+ },
+ {
+  "n": 4,
+  "title": "The medium's reading",
+  "say": "This is the medium's reading, an AI summary. But it isn't trusted, it's checked. The server deletes any sentence with a number that isn't in the records, and any sentence that gives advice or calls a building safe. Every sentence that survives links to its source."
+ },
+ {
+  "n": 5,
+  "title": "The records",
+  "say": "Twenty-three immediately hazardous violations are open right now, written in plain English, not legal code. Complaints are grouped by problem. Here, it's heat and hot water, every winter. Each section loads on its own, so one slow city dataset never holds up the page."
+ },
+ {
+  "n": 6,
+  "title": "The neighborhood",
+  "say": "These are the most haunted buildings in the neighborhood. Number one has 169 class C violations, in just six apartments. Cursed."
+ },
+ {
+  "n": 7,
+  "title": "Honest when there's nothing",
+  "say": "And when the records are empty, it says so. An office building with no HPD records isn't a clean building, and the app never pretends it is."
+ },
+ {
+  "n": 8,
+  "title": "Built with Kiro: specs and steering",
+  "say": "I built this in Kiro, spec first. Six specs, each with requirements, design, and tasks. The specs changed when the data pushed back. Geosearch reports the same confidence score for every match, right or wrong. So the rule was rewritten to check the actual address, and the reason lives in the spec. Steering docs hold the hard lessons, like every Hostinger deploy surprise. And about sixty property-based tests guard the ranking, the summary checker, and privacy."
+ },
+ {
+  "n": 9,
+  "title": "Built with Kiro: MCP",
+  "say": "The app also ships its own MCP server. From Kiro's chat, I can find any building, read its record, and rank its neighbors. No keys needed."
+ },
+ {
+  "n": 10,
+  "title": "Close",
+  "say": "Haunting Report. Before you sign the lease, ask the city's own records."
+ }
+]
