@@ -2,7 +2,7 @@
 Order: settle the open questions, then storage on local PostgreSQL 17 (no AWS needed), then app and refresh wiring, then the Amplify app and the CDK stack. Nothing is created in AWS and no plan is bought until the owner approves it. Tasks marked **(owner)** need the AWS console, billing or GitHub.
 
 - [x] 1. Answer the open questions from AWS docs (design.md, "Task 1 findings"). Result: revision 2 of the decisions
-- [ ] 1b. Answer the remaining questions in design.md, "Still open", from the docs and the `@aws-amplifygen3/db-js` and adapter source. Upgrade the AWS CLI so `aws amplifygen3` exists
+- [x] 1b. Answer the remaining questions from the docs and the `@aws-amplifygen3/db-js` and adapter source (design.md, "Task 1b findings"). The AWS CLI upgrade failed in Homebrew; **(owner)** install a CLI with `aws amplifygen3` before task 7
 - [ ] 2. `pg-store.ts` in `packages/store` (Requirement 2)
   - [ ] 2.1 Install Homebrew `postgresql@17`; pool factory (`DATABASE_URL` locally, `createDatabaseConnector` on Amplify, `max: 2`); `date` type parser; `npm run db:check` for PostgreSQL
   - [ ] 2.2 `migrations/0001_haunting.sql` (schema, `refresh_run`, `summary_budget`) and the swapped tables' DDL in PostgreSQL types (`date`, `timestamptz`, `jsonb`), with the `topInNeighborhood` index
