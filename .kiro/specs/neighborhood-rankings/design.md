@@ -1,5 +1,7 @@
 # Design: Neighborhood Rankings
 
+> **Hosting and storage superseded (2026-12-02):** in this repo the app runs on AWS Amplify with PostgreSQL 17, and the refresh is a Lambda. See the aws-platform spec. The Hostinger and MariaDB details below describe the hackathon deployment, which stays in bliu9881/haunting-report.
+
 Implements the approved decisions in requirements.md: D1 NTA, D2 violations-only score, D3 36-month window.
 
 ## Data flow

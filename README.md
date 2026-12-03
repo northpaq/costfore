@@ -6,7 +6,9 @@ Built with [Kiro](https://kiro.dev) for Kiroween 2026, Frankenstein category. NY
 
 > Records can lag or be incomplete. This is not legal advice or a safety guarantee.
 
-**Live app:** https://perky-mediumvioletred-giraffe-73.hostingersite.com · **Demo video:** https://www.youtube.com/watch?v=UQHhXXxCmYs
+**Hackathon version (live):** https://perky-mediumvioletred-giraffe-73.hostingersite.com, from [bliu9881/haunting-report](https://github.com/bliu9881/haunting-report). **Demo video:** https://www.youtube.com/watch?v=UQHhXXxCmYs
+
+This repo continues the project after the hackathon and is moving to AWS Amplify with PostgreSQL (spec: `.kiro/specs/aws-platform`).
 
 The Kiroween write-up, including how Kiro was used, is in [docs/SUBMISSION.md](docs/SUBMISSION.md).
 
@@ -29,39 +31,38 @@ Then reconnect MCP servers in Kiro and ask, for example, "Find 1248 St Marks Ave
 | Path | What it is |
 |---|---|
 | `packages/core` | Pure logic: identifier normalization, address resolution, the Socrata client, scoring, ranking and assembly. |
-| `packages/store` | Ranking storage: a MariaDB/MySQL store and an in-memory store with one shared test suite. |
-| `apps/refresh` | The nightly refresh, bundled to one file for the cron job. |
+| `packages/store` | Ranking storage and the Gemini daily budget: a PostgreSQL 17 store and an in-memory store with one shared test suite. |
+| `apps/refresh` | The nightly refresh: an AWS Lambda bundle and a local command. |
 | `apps/web` | The Next.js app. |
 | `apps/mcp` | The MCP server for Kiro and other MCP clients. |
+| `infra` | AWS CDK stack for the refresh Lambda, its schedule, alarms and budget. |
+| `migrations` | SQL migrations Amplify applies to the database on each deploy. |
 | `docs/data-sources.md` | Every dataset, its identifiers and quirks, and what each probe found. |
 | `.kiro/` | Kiro specs, steering and hooks used to build the project. |
 
 ## Run it locally
-Requirements: Node.js 24 (Node 20.9 or later works), npm, and a MySQL or MariaDB database.
-
+Requirements: Node.js 22 or later (production runs Node 24), npm, and PostgreSQL 17.
 ```sh
 npm install
-cp .env.example .env        # fill in DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD
+cp .env.example .env        # DATABASE_URL points at a local PostgreSQL 17
+createdb -p 5433 haunting && createdb -p 5433 haunting_test
+psql -p 5433 -d haunting -f migrations/20261128120000_haunting_schema.sql
 npm test                    # unit and property tests; no network or database needed
-npm run db:check -w @haunting/store   # checks the database connection
-
-# Load the rankings (about 2 minutes)
+npm run test:db -w @haunting/store    # store tests against PostgreSQL
+# Load the rankings (a few minutes; longer when NYC Open Data is slow)
 npm run build -w @haunting/refresh
 npm run refresh -w @haunting/refresh
-
 # Start the web app on http://localhost:3000
 npm run dev -w @haunting/web
 ```
-
 `SOCRATA_APP_TOKEN` is optional. It raises NYC Open Data's rate limits.
-
 ## Production build
 ```sh
-npm run build    # builds the refresh bundle and the web app
-npm start        # starts the web app (honors $PORT)
+npm run build -w @haunting/web      # Amplify's Next.js adapter; output in apps/web/.amplify
+npm run build -w @haunting/refresh  # dist/lambda/lambda.cjs for the Lambda, dist/refresh.cjs for local runs
+npm test --prefix infra             # CDK stack assertions
 ```
-The nightly job runs `node --env-file=<path to .env> apps/refresh/dist/refresh.cjs`. See `.kiro/steering/deployment.md` for the Hostinger setup.
-
+Amplify builds and deploys on every push to `main` (`amplify.jsonc`). See `.kiro/steering/deployment.md` for the AWS setup.
 ## Data
 All data comes from [NYC Open Data](https://opendata.cityofnewyork.us/): HPD Housing Maintenance Code Violations (`wvxf-dwi5`), HPD Complaints and Problems (`ygpa-z7cr`), Evictions (`6z8x-wfk4`), PLUTO (`64uk-42ks`) and the 2020 Census Tract to NTA equivalency (`hm78-6dwm`). Address search uses [NYC Geosearch](https://geosearch.planninglabs.nyc/).
 

@@ -1,5 +1,7 @@
 # Requirements: Neighborhood Rankings
 
+> **Hosting and storage superseded (2026-12-02):** in this repo the app runs on AWS Amplify with PostgreSQL 17, and the refresh is a Lambda. See the aws-platform spec. The Hostinger and MariaDB details below describe the hackathon deployment, which stays in bliu9881/haunting-report.
+
 Rank each building against the other residential buildings in its neighborhood, and list the most haunted buildings in every neighborhood. Rankings are precomputed by a nightly job into Hostinger MySQL. Building reports are still fetched live (product.md).
 
 Status: approved 2026-11-25. Decisions D1 (NTA), D2 (violations-only score) and D3 (36 months) were accepted as recommended.

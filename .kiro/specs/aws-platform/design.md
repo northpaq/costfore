@@ -81,7 +81,7 @@ Allowance check for the refresh: one nightly run of 5 to 8 minutes at 1 BCU is a
 - `@aws-sdk/client-ssm` (refresh only): the Socrata token for the Lambda.
 - `aws-cdk-lib`, `constructs` (in `infra/` only): D5.
 
-## Task 1 findings (2026-11-28, AWS docs)
+## Task 1 findings (2026-12-02, AWS docs)
 - **Next.js:** the Amplify adapter supports Next.js 15.5.15 and later, and recommends 16.2 and later. 16.4.6 is covered. ([Amplify: Next.js](https://docs.aws.amazon.com/amplify/latest/userguide/ssr-amplify-support.html))
 - **Server limits:** 60 s per server function, 10 s per middleware, 2,048 MB memory, 512 MB package, 6 MB request body. ([quotas](https://docs.aws.amazon.com/amplify/latest/userguide/quotas-chapter.html))
 - **Database:** PostgreSQL 17; direct connections time out statements after 30 minutes and idle transactions after 10; no superuser, no `CREATE ROLE`, no scheduled jobs; deployed text sorts with a language collation ([PostgreSQL differences](https://docs.aws.amazon.com/amplify/latest/userguide/backend-postgres.html)). Server code connects with `pg` and `@aws-amplifygen3/db-js` as `amplify_admin` ([connect](https://docs.aws.amazon.com/amplify/latest/userguide/backend-database-connect.html)). 150 connections at 1 BCU; 20 new connections a second per branch ([quotas](https://docs.aws.amazon.com/amplify/latest/userguide/quotas-chapter.html)).
@@ -92,7 +92,7 @@ Allowance check for the refresh: one nightly run of 5 to 8 minutes at 1 BCU is a
 - **Revision 1 path, for reference:** Aurora PostgreSQL 16.3+ has both the Data API and 0-ACU auto-pause ([Data API versions](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.Aurora_Fea_Regions_DB-eng.Feature.Data_API.html), [auto-pause](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html)).
 - **Local tooling:** AWS CLI 2.34.12 on the laptop has no `amplifygen3` command; it needs an upgrade. `@aws-amplifygen3/db-js` 1.0.0 and `@aws-amplifygen3/adapter-nextjs` 1.0.2 are on npm, Apache-2.0.
 
-## Task 1b findings (2026-11-28)
+## Task 1b findings (2026-12-02)
 - **Lambda database access:** `createDatabaseConnector()` in `@aws-amplifygen3/db-js` 1.0.0 needs a branch ARN (option or `AMPLIFY_BACKEND_BRANCH_ARN`) and the relay connection in `AMPLIFY_DATABASE_HOST`, `AMPLIFY_DATABASE_PORT`, `AMPLIFY_DATABASE_NAME`. It signs with the Node default credential chain, which works in Lambda. Nothing ties it to an Amplify deployment, so the design above holds. Its source notes that a first IAM login after hours idle has taken several seconds, which the ranking retry covers. (Package type definitions, `dist/main/connector.d.ts`.)
 - **Monorepo build:** `amplify.jsonc` sits in the app root, and `deploy.output_directory` is relative to it and can't contain `..` ([configuration reference](https://docs.aws.amazon.com/amplify/latest/userguide/yml-specification-syntax.html)). So `amplify.jsonc` goes at the repo root, with `install: "npm ci"`, `build: "npm run build -w @haunting/web"` (the web build script calls the adapter) and `output_directory: "apps/web/.amplify"`; the console's root directory stays `./`. The first Amplify build confirms it (task 8).
 - **Next.js adapter:** 16.2 and later use Next's native deployment adapter (`adapterPath`, or `npx @aws-amplifygen3/adapter-nextjs build` from the app folder); output lands in `.amplify/`. The adapter needs Node 22 or later. (Package README.)

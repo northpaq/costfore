@@ -1,6 +1,6 @@
 # Requirements: AWS Platform
 Move Haunting Report from Hostinger to AWS (account 779227446268, profile `predictif`, region us-east-1), and replace MariaDB with PostgreSQL. This repo (`northpaq/haunting-report`) continues past the hackathon; the Hostinger deployment stays with `bliu9881/haunting-report` and is not touched.
-Status: revision 2 approved 2026-11-28. Revision 1 (approved the same day) used Amplify Hosting with Aurora Serverless v2 and the RDS Data API. Task 1 found that the new AWS Amplify bundles a PostgreSQL database and a firewall, so D1, D2, D4 and D5 changed (design.md, "Task 1 findings").
+Status: revision 2 approved 2026-12-02. Revision 1 (approved the same day) used Amplify Hosting with Aurora Serverless v2 and the RDS Data API. Task 1 found that the new AWS Amplify bundles a PostgreSQL database and a firewall, so D1, D2, D4 and D5 changed (design.md, "Task 1 findings").
 
 ## Decisions
 **D1, web hosting: the new AWS Amplify, Pro plan ($20 a month).** Builds `apps/web` from GitHub, serves through Amplify's CDN, and runs server code under the environment's IAM execution role. Pro rather than the free Basic plan: Basic allows 5 vCPU-hours of compute a month including builds, has no rate-limit rules, and pauses an unused backend after 7 days until someone resumes it by hand. Rejected: App Runner (closed to new customers), ECS Express Mode (owner preference), Amplify Hosting with Aurora (revision 1; more parts for a similar cost).

@@ -111,3 +111,10 @@ Queries are by `bbl` (HPD violations, HPD complaints, 311, evictions, PLUTO) or 
 - `New York, NY` parses as `locality: "New York"`, which names the city, not a borough.
 - Misspellings are handled well: `1248 St Mraks Ave Brooklyn` returns building A first.
 - Each feature carries `housenumber`, `street` and `postalcode`, which the linker's address checks compare with the parsed query.
+
+## Refresh timing on PostgreSQL (aws-platform task 4.3, 2026-12-02)
+From the laptop with `SOCRATA_APP_TOKEN`, against local PostgreSQL 17. NYC Open Data was slow that night: a `$limit=1` query on HPD violations took 4 s.
+- Run 1: crosswalk 5.9 s, PLUTO 34.0 s (172,630 rows), then the Brooklyn violations aggregate passed the 300 s query timeout.
+- Run 2 (query timeout 900 s): crosswalk 2.0 s, PLUTO 23.4 s, violations 632.4 s (318,628 grouped rows, 32 dropped), then HPD complaints for Queens returned HTTP 503 at 22 minutes.
+- The Brooklyn violations aggregate alone took 241 s by curl the same night (5.8 MB), against 14 s on 2026-11-25.
+- Publishing is not the slow part: 172,630 buildings load and swap in 0.7 s locally.
