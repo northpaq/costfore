@@ -1,0 +1,12 @@
+{
+  "app": "npx tsx bin/app.ts",
+  "context": {
+    "branchArn": "",
+    "databaseHost": "",
+    "databasePort": "",
+    "databaseName": "",
+    "alertEmail": "",
+    "tokenParameterName": "/haunting/socrata-app-token",
+    "monthlyBudgetUsd": 30
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "haunting-infra",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "AWS CDK stack for the nightly refresh Lambda, its schedule, alarms and budget (spec: aws-platform, D5). Not an npm workspace, so Amplify's build doesn't install CDK.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "synth": "cdk synth --profile predictif",
+    "diff": "cdk diff --profile predictif",
+    "deploy": "cdk deploy --profile predictif"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.278.0",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "aws-cdk": "^2.1149.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  }
+}

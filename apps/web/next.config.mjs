@@ -1,8 +1,6 @@
-// Plain ESM JavaScript on purpose. Hostinger's build servers can't load Next's native SWC binary
-// (glibc < 2.29), and with the WASM fallback Next fails to compile a next.config.ts
-// ("Cannot find module .../<hash>.next.config"). A .mjs config is imported directly, with no compile step.
-// No CommonJS globals (__dirname, require). The dev script loads the root .env.
-
+// Plain ESM JavaScript. It was a workaround on Hostinger (no native SWC there); on Amplify a next.config.ts would
+// also work, but there's no need to change it. Amplify's adapter hooks into `next build` by itself, so no
+// adapterPath here. The dev script loads the root .env.
 /** @type {import("next").NextConfig} */
 const config = {
   // The workspace packages ship TypeScript source (deployment.md).

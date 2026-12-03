@@ -4,21 +4,23 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Nightly neighborhood-rankings refresh. Built to one file for Hostinger's cron (Node 24).",
+  "description": "Nightly neighborhood-rankings refresh: an AWS Lambda bundle (dist/lambda/lambda.cjs) and a local CLI (dist/refresh.cjs).",
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build": "esbuild src/main.ts --bundle --platform=node --target=node24 --format=cjs --external:pg-native --outfile=dist/refresh.cjs --log-level=warning",
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=cjs --external:pg-native --log-level=warning --outfile=dist/refresh.cjs && esbuild src/lambda.ts --bundle --platform=node --target=node22 --format=cjs --external:pg-native --log-level=warning --outfile=dist/lambda/lambda.cjs",
     "refresh": "node --env-file=../../.env dist/refresh.cjs",
     "inspect": "esbuild scripts/inspect.ts --bundle --platform=node --format=esm --outfile=dist/inspect.mjs --log-level=warning --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\" && node --env-file=../../.env dist/inspect.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-ssm": "^3.1184.0",
     "@haunting/core": "*",
     "@haunting/store": "*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "esbuild": "^0.24.0",
+    "fast-check": "^3.23.2",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0"
   }

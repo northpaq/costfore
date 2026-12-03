@@ -12,3 +12,4 @@ next-env.d.ts
 video/out/
 video/voice/
 video/kiro/
+.amplify/
