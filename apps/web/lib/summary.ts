@@ -18,7 +18,8 @@ import {
 import { createCache, type Cache } from "./cache";
 import { loadSection } from "./dossier";
 import { createRateLimiter, type RateLimiter } from "./rate-limit";
-import { lookupRanking } from "./rankings";
+import { lookupRanking, summaryBudget } from "./rankings";
+import { dailyLimit, spendSummaryBudget } from "./summary-budget";
 
 /** What the browser receives. Reasons are codes only; details go to the server log. */
 export type SummaryPayload =
@@ -89,7 +90,11 @@ export async function loadSummary(building: DossierBuilding): Promise<SummaryPay
     }
     const facts = buildFacts(input);
 
+    // The per-process limiter is the cheap first check; the global daily budget in Postgres is the real cap.
     if (!limiter.tryAcquire()) return { kind: "unavailable", reason: "busy" } as const;
+    if (!(await spendSummaryBudget(summaryBudget, { limit: dailyLimit(process.env.SUMMARY_DAILY_LIMIT) }))) {
+      return { kind: "unavailable", reason: "busy" } as const;
+    }
     const res = await callGemini(facts, { apiKey, model, fetch });
     if (res.kind === "error") {
       console.error(`[summary] ${building.bbl} ${model} failed: ${res.reason}${res.status ? ` ${res.status}` : ""}: ${res.message}`);

@@ -14,6 +14,7 @@ import {
 } from "./rows";
 import { assertSchemaName, createStable, createSwapped, dropNextStatement, qualified, swapStatements } from "./schema";
 import { createPool, dbConfigFromEnv, type PoolOptions } from "./pg-pool";
+import { createPgBudget, type SummaryBudget } from "./budget";
 import { MAX_TOP, type NewRun, type PublishedRanking, type RankingSnapshot, type RankingStore, type RefreshRun, type RunOutcome } from "./types";
 
 export interface PgStoreOptions {
@@ -256,8 +257,25 @@ export function createPgStore(opts: PgStoreOptions): RankingStore {
   return store;
 }
 
-/** The store the app and the refresh use: pool and schema from the environment (`dbConfigFromEnv`). */
+/** The store the refresh uses: pool and schema from the environment (`dbConfigFromEnv`). */
 export async function createStoreFromEnv(env: NodeJS.ProcessEnv = process.env, poolOptions: PoolOptions = {}): Promise<RankingStore> {
   const config = dbConfigFromEnv(env);
   return createPgStore({ pool: await createPool(config, poolOptions), schema: config.schema });
+}
+
+/** What the web app uses: rankings and the summary budget over one small pool (aws-platform Requirement 2.7). */
+export interface Database {
+  rankings: RankingStore;
+  budget: SummaryBudget;
+  close(): Promise<void>;
+}
+
+export async function openDatabaseFromEnv(env: NodeJS.ProcessEnv = process.env, poolOptions: PoolOptions = {}): Promise<Database> {
+  const config = dbConfigFromEnv(env);
+  const pool = await createPool(config, poolOptions);
+  return {
+    rankings: createPgStore({ pool, schema: config.schema, ownsPool: false }),
+    budget: createPgBudget({ pool, schema: config.schema }),
+    close: () => pool.end(),
+  };
 }

@@ -9,11 +9,11 @@ Order: settle the open questions, then storage on local PostgreSQL 17 (no AWS ne
   - [x] 2.3 Publish: advisory lock on a held connection, load `_next` outside a transaction, row-count check, rename swap in one transaction
   - [x] 2.4 Contract suite against PostgreSQL 17 with `RUN_DB_TESTS=1`, plus: mid-publish failure leaves the old tables, two concurrent publishes (one loses the lock), a dropped connection frees the lock, civil dates round-trip unchanged, 172,630 buildings timed. Result: 15 integration tests pass on PostgreSQL 17.12 (port 5433 locally); 172,630 buildings publish in 0.7 s through `unnest` inserts. Also: the stable tables in the migration match `createStable` (checked column by column), reads before the first publish return empty instead of failing (`42P01`), and instants and civil dates survive a UTC+14 session with a day-first DateStyle
   - [x] 2.5 Remove `maria-store.ts`, `mysql2` and the MariaDB-only tests. To keep the build green, the web app and the refresh now build their store with `createStoreFromEnv`, `publicErrorCode` reports SQLSTATEs and Amplify token errors, and `/api/health` no longer has `dbHostKind` (most of 3.1)
-- [ ] 3. Web app (Requirement 2.5, 2.7, 5.1)
+- [x] 3. Web app (Requirement 2.5, 2.7, 5.1)
   - [x] 3.1 Store from the pool factory; `publicErrorCode` for PostgreSQL errors; `/api/health` without `dbHostKind` (done with 2.5)
-  - [ ] 3.2 Ranking route returns 503 with `Retry-After` when the database is waking; the ranking section retries up to 4 times, then shows unavailable. Tests for both
-  - [ ] 3.3 Global Gemini budget through `summary_budget`, keeping the per-process limiter. Tests: the 501st call of a day is refused, a new UTC day starts at 0, a database error refuses the call
-  - [ ] 3.4 If task 1b finds the CDN honors `s-maxage`: send it on successful building sections, never on errors
+  - [x] 3.2 Ranking route returns 503 with `Retry-After` when the database is waking; the ranking section retries up to 4 times, then shows unavailable. Tests for both. The page still renders the ranking on the server; only when that first lookup fails does `RankingRetry` take over in the browser, so the usual case costs nothing extra
+  - [x] 3.3 Global Gemini budget through `summary_budget`, keeping the per-process limiter. Tests: the 501st call of a day is refused, a new UTC day starts at 0, a database error refuses the call. `SUMMARY_DAILY_LIMIT` overrides 500. Rankings and the budget share one pool of 2 (`openDatabaseFromEnv`); the integration test spends a limit of 10 with 25 concurrent callers and gets exactly 10
+  - [x] 3.4 Task 1b found the CDN honors `s-maxage`: successful sections and readings send `s-maxage=21600` (the server cache's 6 hours), rankings and neighborhoods `s-maxage=3600`; errors stay `no-store`
 - [ ] 4. Refresh (Requirement 3)
   - [ ] 4.1 `src/lambda.ts` handler with SSM token read; `DEADLINE_MS` as a parameter (13 min on Lambda); bundle to `dist/lambda.cjs`
   - [ ] 4.2 Remove `cron.sh`, `copy-into-web.mjs` and the root build copy step; `main.ts` on `DATABASE_URL`

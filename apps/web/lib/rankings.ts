@@ -1,20 +1,25 @@
 import "server-only";
 import type { NeighborhoodSummary, BuildingMetric } from "@haunting/core";
-import { createStoreFromEnv, getRanking, type PublishedRanking, type RankingLookup, type RankingStore } from "@haunting/store";
+import { getRanking, openDatabaseFromEnv, type Database, type PublishedRanking, type RankingLookup, type RankingStore, type SummaryBudget } from "@haunting/store";
 
 // One small pool per server instance (aws-platform Requirement 2.7). Kept on globalThis so dev reloads reuse it.
-const g = globalThis as { __hauntingStore?: Promise<RankingStore> };
-
-function store(): Promise<RankingStore> {
-  if (!g.__hauntingStore) {
-    g.__hauntingStore = createStoreFromEnv().catch((err) => {
-      g.__hauntingStore = undefined; // don't cache a failed setup
+const g = globalThis as { __hauntingDb?: Promise<Database> };
+function db(): Promise<Database> {
+  if (!g.__hauntingDb) {
+    g.__hauntingDb = openDatabaseFromEnv().catch((err) => {
+      g.__hauntingDb = undefined; // don't cache a failed setup
       throw err;
     });
   }
-  return g.__hauntingStore;
+  return g.__hauntingDb;
 }
-
+async function store(): Promise<RankingStore> {
+  return (await db()).rankings;
+}
+/** The global Gemini budget, on the same pool as the rankings. */
+export async function summaryBudget(): Promise<SummaryBudget> {
+  return (await db()).budget;
+}
 /**
  * A short, non-secret description of a database failure, safe to show publicly:
  * a PostgreSQL SQLSTATE (28P01, 57P03, ...), a Node network code (ECONNREFUSED, ...), the Amplify token

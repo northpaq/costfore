@@ -6,7 +6,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { afterAll, describe, expect, it } from "vitest";
 import pg from "pg";
-import { createPgStore, createStable, pgTypes, type RankingStore } from "../src";
+import { createPgBudget, createPgStore, createStable, pgTypes, type RankingStore } from "../src";
 import { runStoreContract } from "./contract";
 import { makeSnapshot, META } from "./helpers";
 
@@ -163,6 +163,18 @@ describe.skipIf(!enabled)("PostgreSQL store", () => {
     expect(await describe(fromMigrations)).toEqual(await describe(fromCode));
     const norm = (rows: { indexname: string; def: string }[], schema: string) => rows.map((r) => ({ ...r, def: r.def.replaceAll(`"${schema}"`, "S").replaceAll(schema, "S") }));
     expect(norm(await indexes(fromMigrations), fromMigrations)).toEqual(norm(await indexes(fromCode), fromCode));
+  });
+
+  it("spends the summary budget exactly up to the limit, even with concurrent callers", { timeout: 30_000 }, async () => {
+    const schema = newSchema();
+    await (await open({ schema })).ensureSchema();
+    const budget = createPgBudget({ pool: newPool(), schema });
+    const results = await Promise.all(Array.from({ length: 25 }, () => budget.trySpend("2026-12-01", 10)));
+    expect(results.filter(Boolean)).toHaveLength(10);
+    expect(await budget.trySpend("2026-12-01", 10)).toBe(false);
+    expect(await budget.trySpend("2026-12-02", 10)).toBe(true);
+    const { rows } = await newPool().query(`select to_char(day, 'YYYY-MM-DD') as day, calls from "${schema}".summary_budget order by day`);
+    expect(rows).toEqual([{ day: "2026-12-01", calls: 10 }, { day: "2026-12-02", calls: 1 }]);
   });
 
   it("publishes 172,630 buildings, and reports the time", { timeout: 300_000 }, async () => {
