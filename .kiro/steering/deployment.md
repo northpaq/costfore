@@ -31,7 +31,7 @@ Sources: Amplify user guide (Next.js, quotas, PostgreSQL differences, connect to
 
 ## Nightly refresh
 - CDK stack `HauntingRefresh` (`infra/`): Lambda (Node 24, arm64, 2 GB, 15 min) at 06:00 UTC by EventBridge Scheduler, no retries; alarms for a failed run and for no success in 26 hours, by email; a $30 monthly budget alert.
-- The Lambda stops itself 13 minutes in (`LAMBDA_DEADLINE_MS`) so a slow run is recorded as failed. Socrata is sometimes much slower than usual: on 2026-12-02 one Brooklyn violations query took 241 s from a laptop (14 s on 2026-11-25), and a local run hit the 300 s query timeout. If runs keep failing on time, move the same bundle to a scheduled Fargate task (aws-platform D3).
+- The Lambda stops itself 13 minutes in (`LAMBDA_DEADLINE_MS`) so a slow run is recorded as failed. Socrata is sometimes much slower than usual: on 2026-12-02 one Brooklyn violations query took 241 s from a laptop (14 s on 2026-11-25), and a local run hit the 300 s query timeout. Borough queries now run five at once, so a source takes as long as its slowest borough. If runs keep failing on time anyway, move the same bundle to a scheduled Fargate task (aws-platform D3). A Socrata 503 fails the run wherever it runs.
 - Values for `cdk.json` context (`branchArn`, `databaseHost`, `databasePort`, `databaseName`, `alertEmail`) come from `aws amplifygen3 deployment get` after the first deploy. They aren't secrets.
 - Local runs: `npm run refresh -w @haunting/refresh` against `DATABASE_URL`; `REFRESH_QUERY_TIMEOUT_MS` and `REFRESH_DEADLINE_MS` raise the limits on slow days.
 

@@ -67,6 +67,80 @@ describe("fetchViolationCounts (task 4.3)", () => {
   });
 });
 
+describe("borough queries run at once (aws-platform refresh option 2)", () => {
+  const boroughOf = (u: string) => /'(MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)'/.exec(new URL(u).searchParams.get("$where") ?? "")?.[1] ?? "";
+
+  it("sends all five borough queries before any answers", async () => {
+    let inFlight = 0;
+    let most = 0;
+    const f = vi.fn(async () => {
+      inFlight++;
+      most = Math.max(most, inFlight);
+      await new Promise((r) => setTimeout(r, 20));
+      inFlight--;
+      return new Response("[]");
+    }) as unknown as typeof fetch;
+    await fetchViolationCounts(W, { fetch: f, ...fast });
+    expect(most).toBe(5);
+  });
+
+  it("stops the other boroughs when one fails, and names the one that failed", async () => {
+    const aborted: string[] = [];
+    const f = vi.fn(async (u: string, init?: RequestInit) => {
+      const b = boroughOf(u);
+      if (b === "BRONX") return new Response("{}", { status: 400 });
+      return new Promise<Response>((_, reject) => {
+        init?.signal?.addEventListener("abort", () => {
+          aborted.push(b);
+          reject(init.signal?.reason);
+        });
+      });
+    }) as unknown as typeof fetch;
+    const res = await fetchComplaintCounts(W, { fetch: f, ...fast });
+    expect(res).toMatchObject({ kind: "error", source: "complaints", message: expect.stringMatching(/^BRONX: /) });
+    expect(aborted.sort()).toEqual(["BROOKLYN", "MANHATTAN", "QUEENS", "STATEN ISLAND"]);
+  });
+
+  it("gives the same counts whatever order the boroughs answer in (property)", async () => {
+    const rows = {
+      MANHATTAN: [{ bbl: "1000010001", n: "2" }, { bbl: "1000010002", n: "1" }],
+      BRONX: [{ bbl: "2000010001", n: "5" }],
+      BROOKLYN: [{ bbl: "3000010001", n: "3" }, { bbl: "1000010001", n: "4" }],
+      QUEENS: [],
+      "STATEN ISLAND": [{ bbl: "5000010001", n: "1" }],
+    } as Record<string, unknown[]>;
+    const run = async (delays: number[]) => {
+      const names = Object.keys(rows);
+      const f = vi.fn(async (u: string) => {
+        const b = boroughOf(u);
+        await new Promise((r) => setTimeout(r, delays[names.indexOf(b)] ?? 0));
+        return new Response(JSON.stringify(rows[b] ?? []));
+      }) as unknown as typeof fetch;
+      const res = await fetchComplaintCounts(W, { fetch: f, ...fast });
+      if (res.kind !== "ok") throw new Error("expected ok");
+      return { counts: [...res.data.data.entries()], rowCount: res.data.rowCount, dropped: res.data.dropped };
+    };
+    const expected = await run([0, 0, 0, 0, 0]);
+    expect(expected.counts).toContainEqual(["1000010001", 6]);
+    await fc.assert(
+      fc.asyncProperty(fc.array(fc.integer({ min: 0, max: 8 }), { minLength: 5, maxLength: 5 }), async (delays) => {
+        expect(await run(delays)).toEqual(expected);
+      }),
+      { numRuns: 25 },
+    );
+  });
+
+  it("still honors the caller's deadline", async () => {
+    const deadline = new AbortController();
+    const f = vi.fn(
+      (_u: string, init?: RequestInit) => new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal?.reason))),
+    ) as unknown as typeof fetch;
+    const pending = fetchViolationCounts(W, { fetch: f, ...fast, signal: deadline.signal });
+    deadline.abort(new Error("deadline"));
+    expect(await pending).toMatchObject({ kind: "error", source: "violations" });
+  });
+});
+
 describe("fetchComplaintCounts (task 4.4)", () => {
   it("counts distinct complaints, and drops rows without a usable BBL", async () => {
     const f = boroughFetch({ BROOKLYN: fixture("complaints-brooklyn") });

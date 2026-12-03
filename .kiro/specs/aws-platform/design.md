@@ -51,6 +51,7 @@ No VPC, no NAT gateway, no Aurora, no Secrets Manager.
 - New `src/lambda.ts` exports `handler`: read `SOCRATA_APP_TOKEN` from SSM, build the pool from `createDatabaseConnector()`, call `runRefresh`, throw on failure so Lambda records an error.
 - The Lambda gets `AMPLIFY_BACKEND_BRANCH_ARN`, `AMPLIFY_DATABASE_HOST`, `AMPLIFY_DATABASE_PORT` and `AMPLIFY_DATABASE_NAME` as environment variables, copied from `aws amplifygen3 deployment get` for production. They aren't secrets (Amplify docs). Task 1b confirms `createDatabaseConnector` works outside an Amplify deployment with these set.
 - `DEADLINE_MS` becomes a parameter: 13 minutes on Lambda (15-minute timeout), 25 minutes locally.
+- The five borough queries of each grouped source run at once (owner decision, 2026-12-02), so a source takes as long as its slowest borough instead of the sum. On 2026-12-02 one borough took 241 s, so the sum no longer fit Lambda. A failure stops the other four.
 - esbuild bundles `lambda.ts` to `dist/lambda.cjs`.
 - Removed: `scripts/cron.sh`, `scripts/copy-into-web.mjs`, the root build copy step, `main.ts`'s MariaDB setup (it uses `DATABASE_URL`).
 

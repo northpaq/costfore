@@ -163,26 +163,46 @@ export function addCountRows(into: Map<string, number>, rows: Row[]): number {
   return dropped;
 }
 
-/** Runs one grouped query per borough, in sequence, and merges the rows. */
+/**
+ * Runs one grouped query per borough, all five at once, and merges the rows in borough order, so the result
+ * is the same whatever order the answers arrive in. On a slow night a single borough query has taken 241 s,
+ * and one after another they no longer fit a Lambda run (docs/data-sources.md, 2026-12-02).
+ * The first failure stops the other queries, and the source fails naming that borough.
+ */
 async function perBorough<T>(
-  run: (borough: string) => Promise<SocrataResult<Row[]>>,
+  run: (borough: string, opts: SocrataOptions) => Promise<SocrataResult<Row[]>>,
+  opts: SocrataOptions,
   into: T,
   add: (into: T, rows: Row[]) => number,
 ): Promise<Result<T>> {
+  const stop = new AbortController();
+  const signal = opts.signal ? AbortSignal.any([opts.signal, stop.signal]) : stop.signal;
+  let firstError: (SocrataResult<Row[]> & { kind: "error" }) | undefined;
+  let failedBorough = "";
+  const results = await Promise.all(
+    BOROUGH_NAMES.map(async (borough) => {
+      const res = await run(borough, { ...opts, signal });
+      if (res.kind === "error" && firstError === undefined) {
+        firstError = res;
+        failedBorough = borough;
+        stop.abort(new Error(`${borough} failed`));
+      }
+      return res;
+    }),
+  );
+  if (firstError) return { ...firstError, message: `${failedBorough}: ${firstError.message}` };
   let rowCount = 0;
   let dropped = 0;
-  for (const borough of BOROUGH_NAMES) {
-    const res = await run(borough);
-    if (res.kind === "error") return { ...res, message: `${borough}: ${res.message}` };
+  for (const res of results) {
+    if (res.kind === "error") continue; // unreachable: any error is firstError
     rowCount += res.data.length;
     dropped += add(into, res.data);
   }
   return { kind: "ok", data: { data: into, rowCount, dropped } };
 }
-
 export function fetchViolationCounts(w: DateWindow, opts: SocrataOptions): Promise<Result<Map<string, ViolationCounts>>> {
   return perBorough(
-    (borough) =>
+    (borough, o) =>
       socrataQueryAll(
         DATASETS.violations,
         {
@@ -191,8 +211,9 @@ export function fetchViolationCounts(w: DateWindow, opts: SocrataOptions): Promi
           $group: "bbl, class",
         },
         "violations",
-        opts,
+        o,
       ),
+    opts,
     new Map<string, ViolationCounts>(),
     addViolationRows,
   );
@@ -201,7 +222,7 @@ export function fetchViolationCounts(w: DateWindow, opts: SocrataOptions): Promi
 /** Distinct complaints, not problems: the dataset has one row per problem within a complaint. */
 export function fetchComplaintCounts(w: DateWindow, opts: SocrataOptions): Promise<Result<Map<string, number>>> {
   return perBorough(
-    (borough) =>
+    (borough, o) =>
       socrataQueryAll(
         DATASETS.complaints,
         {
@@ -210,8 +231,9 @@ export function fetchComplaintCounts(w: DateWindow, opts: SocrataOptions): Promi
           $group: "bbl",
         },
         "complaints",
-        opts,
+        o,
       ),
+    opts,
     new Map<string, number>(),
     addCountRows,
   );
