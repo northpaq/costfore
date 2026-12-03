@@ -8,7 +8,7 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build": "esbuild src/main.ts --bundle --platform=node --target=node24 --format=cjs --outfile=dist/refresh.cjs --log-level=warning",
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node24 --format=cjs --external:pg-native --outfile=dist/refresh.cjs --log-level=warning",
     "refresh": "node --env-file=../../.env dist/refresh.cjs",
     "inspect": "esbuild scripts/inspect.ts --bundle --platform=node --format=esm --outfile=dist/inspect.mjs --log-level=warning --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\" && node --env-file=../../.env dist/inspect.mjs"
   },

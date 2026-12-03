@@ -8,8 +8,13 @@ export function runStoreContract(name: string, open: () => Promise<RankingStore>
   const timeout = opts.timeoutMs ?? 5000;
 
   describe(`${name}: RankingStore contract`, () => {
-    it("starts empty", { timeout }, async () => {
+    it("starts empty, before and after ensureSchema", { timeout }, async () => {
       const s = await open();
+      expect(await s.published()).toBeNull();
+      expect(await s.getBuilding("3000010001")).toBeNull();
+      expect(await s.getNeighborhood("BK0802")).toBeNull();
+      expect(await s.topInNeighborhood("BK0802", 10)).toEqual([]);
+      expect(await s.lastSuccessfulRun()).toBeNull();
       await s.ensureSchema();
       expect(await s.published()).toBeNull();
       expect(await s.getBuilding("3000010001")).toBeNull();

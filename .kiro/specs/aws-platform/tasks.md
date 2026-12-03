@@ -3,14 +3,14 @@ Order: settle the open questions, then storage on local PostgreSQL 17 (no AWS ne
 
 - [x] 1. Answer the open questions from AWS docs (design.md, "Task 1 findings"). Result: revision 2 of the decisions
 - [x] 1b. Answer the remaining questions from the docs and the `@aws-amplifygen3/db-js` and adapter source (design.md, "Task 1b findings"). The AWS CLI upgrade failed in Homebrew; **(owner)** install a CLI with `aws amplifygen3` before task 7
-- [ ] 2. `pg-store.ts` in `packages/store` (Requirement 2)
-  - [ ] 2.1 Install Homebrew `postgresql@17`; pool factory (`DATABASE_URL` locally, `createDatabaseConnector` on Amplify, `max: 2`); `date` type parser; `npm run db:check` for PostgreSQL
-  - [ ] 2.2 `migrations/0001_haunting.sql` (schema, `refresh_run`, `summary_budget`) and the swapped tables' DDL in PostgreSQL types (`date`, `timestamptz`, `jsonb`), with the `topInNeighborhood` index
-  - [ ] 2.3 Publish: advisory lock on a held connection, load `_next` outside a transaction, row-count check, rename swap in one transaction
-  - [ ] 2.4 Contract suite against PostgreSQL 17 with `RUN_DB_TESTS=1`, plus: mid-publish failure leaves the old tables, two concurrent publishes (one loses the lock), a dropped connection frees the lock, civil dates round-trip unchanged, 172,630 buildings timed
-  - [ ] 2.5 Remove `maria-store.ts`, `mysql2` and the MariaDB-only tests
+- [x] 2. `pg-store.ts` in `packages/store` (Requirement 2)
+  - [x] 2.1 Install Homebrew `postgresql@17`; pool factory (`DATABASE_URL` locally, `createDatabaseConnector` on Amplify, `max: 2`); `date` type parser; `npm run db:check` for PostgreSQL
+  - [x] 2.2 `migrations/20261128120000_haunting_schema.sql` (Amplify names files `<UTC timestamp>_<description>.sql`) (schema, `refresh_run`, `summary_budget`) and the swapped tables' DDL in PostgreSQL types (`date`, `timestamptz`, `jsonb`), with the `topInNeighborhood` index
+  - [x] 2.3 Publish: advisory lock on a held connection, load `_next` outside a transaction, row-count check, rename swap in one transaction
+  - [x] 2.4 Contract suite against PostgreSQL 17 with `RUN_DB_TESTS=1`, plus: mid-publish failure leaves the old tables, two concurrent publishes (one loses the lock), a dropped connection frees the lock, civil dates round-trip unchanged, 172,630 buildings timed. Result: 15 integration tests pass on PostgreSQL 17.12 (port 5433 locally); 172,630 buildings publish in 0.7 s through `unnest` inserts. Also: the stable tables in the migration match `createStable` (checked column by column), reads before the first publish return empty instead of failing (`42P01`), and instants and civil dates survive a UTC+14 session with a day-first DateStyle
+  - [x] 2.5 Remove `maria-store.ts`, `mysql2` and the MariaDB-only tests. To keep the build green, the web app and the refresh now build their store with `createStoreFromEnv`, `publicErrorCode` reports SQLSTATEs and Amplify token errors, and `/api/health` no longer has `dbHostKind` (most of 3.1)
 - [ ] 3. Web app (Requirement 2.5, 2.7, 5.1)
-  - [ ] 3.1 Store from the pool factory; `publicErrorCode` for PostgreSQL errors; `/api/health` without `dbHostKind`
+  - [x] 3.1 Store from the pool factory; `publicErrorCode` for PostgreSQL errors; `/api/health` without `dbHostKind` (done with 2.5)
   - [ ] 3.2 Ranking route returns 503 with `Retry-After` when the database is waking; the ranking section retries up to 4 times, then shows unavailable. Tests for both
   - [ ] 3.3 Global Gemini budget through `summary_budget`, keeping the per-process limiter. Tests: the 501st call of a day is refused, a new UTC day starts at 0, a database error refuses the call
   - [ ] 3.4 If task 1b finds the CDN honors `s-maxage`: send it on successful building sections, never on errors

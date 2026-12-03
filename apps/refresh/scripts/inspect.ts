@@ -1,7 +1,7 @@
 // Prints what the request path will see for a building and its neighborhood. Run with --env-file.
-import { configFromEnv, createMariaStore } from "@haunting/store";
+import { createStoreFromEnv } from "@haunting/store";
 const bbl = process.argv[2] ?? "3013610043";
-const store = await createMariaStore(configFromEnv());
+const store = await createStoreFromEnv();
 try {
   const meta = await store.published();
   console.log("published:", meta);

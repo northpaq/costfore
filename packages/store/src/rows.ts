@@ -42,7 +42,7 @@ export class InvalidRowError extends Error {
 const isCount = (n: unknown): n is number => typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
 const isFiniteNonNeg = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n >= 0;
 
-/** Throws InvalidRowError. Both stores call it, so a bad row fails the same way in tests and in MariaDB. */
+/** Throws InvalidRowError. Both stores call it, so a bad row fails the same way in tests and in PostgreSQL. */
 export function validateBuilding(b: BuildingMetric): void {
   const fail = (what: string) => {
     throw new InvalidRowError(`Building ${String(b.bbl)}: ${what}`);
@@ -118,7 +118,7 @@ export function rowToBuilding(r: DbRow): BuildingMetric {
 }
 
 export function neighborhoodToRow(n: NeighborhoodSummary): unknown[] {
-  return [n.ntaCode, clip(n.ntaName), n.borough, n.count, n.medianScore, n.ranked ? 1 : 0];
+  return [n.ntaCode, clip(n.ntaName), n.borough, n.count, n.medianScore, n.ranked];
 }
 
 export function rowToNeighborhood(r: DbRow): NeighborhoodSummary {
@@ -128,20 +128,8 @@ export function rowToNeighborhood(r: DbRow): NeighborhoodSummary {
     borough: String(r.borough),
     count: num(r.building_count),
     medianScore: num(r.median_score),
-    ranked: num(r.ranked) === 1,
+    ranked: r.ranked === true,
   };
-}
-
-/** ISO instant → `YYYY-MM-DD HH:MM:SS.sss` in UTC, for DATETIME(3) columns. */
-export function toSqlDateTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) throw new InvalidRowError(`Invalid instant: ${iso}`);
-  return d.toISOString().replace("T", " ").replace("Z", "");
-}
-
-/** DATETIME(3) string read with `dateStrings: true`, stored as UTC → ISO instant. */
-export function fromSqlDateTime(s: unknown): string {
-  return new Date(`${String(s).replace(" ", "T")}Z`).toISOString();
 }
 
 const CIVIL_DATE = /^\d{4}-\d{2}-\d{2}$/;

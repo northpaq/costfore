@@ -1,13 +1,13 @@
 import "server-only";
 import type { NeighborhoodSummary, BuildingMetric } from "@haunting/core";
-import { configFromEnv, createMariaStore, describeHost, getRanking, type PublishedRanking, type RankingLookup, type RankingStore } from "@haunting/store";
+import { createStoreFromEnv, getRanking, type PublishedRanking, type RankingLookup, type RankingStore } from "@haunting/store";
 
-// One pool per server process (Hostinger runs one long-lived process). Kept on globalThis so dev reloads reuse it.
+// One small pool per server instance (aws-platform Requirement 2.7). Kept on globalThis so dev reloads reuse it.
 const g = globalThis as { __hauntingStore?: Promise<RankingStore> };
 
 function store(): Promise<RankingStore> {
   if (!g.__hauntingStore) {
-    g.__hauntingStore = createMariaStore(configFromEnv()).catch((err) => {
+    g.__hauntingStore = createStoreFromEnv().catch((err) => {
       g.__hauntingStore = undefined; // don't cache a failed setup
       throw err;
     });
@@ -17,16 +17,18 @@ function store(): Promise<RankingStore> {
 
 /**
  * A short, non-secret description of a database failure, safe to show publicly:
- * the driver's error code (ER_ACCESS_DENIED_ERROR, ECONNREFUSED, ...) or the names of missing variables.
+ * a PostgreSQL SQLSTATE (28P01, 57P03, ...), a Node network code (ECONNREFUSED, ...), the Amplify token
+ * service's error type (AccessDeniedException, ...), or the names of missing variables.
  * Never the message itself, which can contain the user name and host.
  */
 export function publicErrorCode(err: unknown): string {
   if (err instanceof Error && err.message.startsWith("Missing environment variables:")) return err.message;
-  const code = (err as { code?: unknown } | null)?.code;
-  return typeof code === "string" && /^[A-Z0-9_]{2,64}$/.test(code) ? code : "UNKNOWN";
+  const e = err as { code?: unknown; errorType?: unknown; name?: unknown } | null;
+  const code = e?.name === "DatabaseConnectorError" ? e.errorType : e?.code;
+  return typeof code === "string" && /^[A-Za-z0-9_]{2,64}$/.test(code) ? code : "UNKNOWN";
 }
 
-/** Full detail goes to the server log only (Hostinger's runtime logs). */
+/** Full detail goes to the server log only (CloudWatch Logs on Amplify). */
 function logFailure(where: string, err: unknown) {
   console.error(`[rankings] ${where} failed: ${publicErrorCode(err)}: ${err instanceof Error ? err.message : String(err)}`);
 }
@@ -62,7 +64,7 @@ export async function lookupNeighborhood(ntaCode: string, limit = 10): Promise<N
 export type RankingsHealth =
   | { ok: true; runId: number; publishedAt: string; formulaVersion: string }
   | { ok: true; runId: null; note: "no rankings published yet" }
-  | { ok: false; error: string; dbHostKind: ReturnType<typeof describeHost> };
+  | { ok: false; error: string };
 
 export async function rankingsHealth(): Promise<RankingsHealth> {
   try {
@@ -72,7 +74,6 @@ export async function rankingsHealth(): Promise<RankingsHealth> {
       : { ok: true, runId: meta.runId, publishedAt: meta.publishedAt, formulaVersion: meta.formulaVersion };
   } catch (err) {
     logFailure("rankingsHealth", err);
-    // The kind of host value (ipv4, hostname, localhost, invalid...), never the value itself.
-    return { ok: false, error: publicErrorCode(err), dbHostKind: describeHost(process.env.DB_HOST) };
+    return { ok: false, error: publicErrorCode(err) };
   }
 }

@@ -7,8 +7,8 @@
 const config = {
   // The workspace packages ship TypeScript source (deployment.md).
   transpilePackages: ["@haunting/core", "@haunting/store"],
-  // A database driver: keep it out of the server bundle.
-  serverExternalPackages: ["mysql2"],
+  // The PostgreSQL driver: keep it out of the server bundle.
+  serverExternalPackages: ["pg"],
   poweredByHeader: false,
 };
 

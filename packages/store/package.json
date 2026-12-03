@@ -9,14 +9,16 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:check": "node --env-file=../../.env --experimental-strip-types scripts/check-connection.ts",
-    "test:db": "RUN_DB_TESTS=1 vitest run test/maria-store.int.test.ts"
+    "test:db": "RUN_DB_TESTS=1 vitest run test/pg-store.int.test.ts"
   },
   "dependencies": {
+    "@aws-amplifygen3/db-js": "^1.0.0",
     "@haunting/core": "*",
-    "mysql2": "^3.11.0"
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
     "fast-check": "^3.23.0",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0"

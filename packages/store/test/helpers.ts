@@ -19,7 +19,8 @@ export function makeSnapshot(n = 90, seed = 0): RankingSnapshot {
   for (let i = 0; i < n; i++) {
     const tract = tracts[i % tracts.length] ?? null;
     const boro = tract ? tract[0] : "3";
-    const bbl = `${boro}${String(10_000 + i).padStart(5, "0")}${String(i % 9999).padStart(4, "0")}`;
+    // Block repeats every 90,000 buildings; the lot then differs (90,000 % 9,999 = 9), so BBLs stay unique up to 180,000.
+    const bbl = `${boro}${String(10_000 + (i % 90_000)).padStart(5, "0")}${String(i % 9999).padStart(4, "0")}`;
     pluto.set(bbl, { bbl, address: `${100 + i} TEST AVENUE`, unitsRes: 3 + ((i * 7) % 60), tract });
     const k = (i * 31 + seed * 17) % 11;
     if (k > 2) violations.set(bbl, { a: k, b: (k * 3) % 7, c: (k + seed) % 5 });

@@ -2,15 +2,19 @@ import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import type { BuildingMetric, RankStatus } from "@haunting/core";
 import {
+  assertSchemaName,
   BUILDING_COLUMNS,
   buildingToRow,
+  createStable,
   createSwapped,
-  fromSqlDateTime,
+  dropNextStatement,
   InvalidRowError,
+  NEIGHBORHOOD_COLUMNS,
+  neighborhoodToRow,
   rowToBuilding,
-  swapStatement,
-  tableNames,
-  toSqlDateTime,
+  rowToNeighborhood,
+  swapStatements,
+  SWAPPED_TABLES,
   validateBuilding,
 } from "../src";
 
@@ -37,7 +41,7 @@ const buildingArb: fc.Arbitrary<BuildingMetric> = fc
     moreHauntedThan: b.status === "ranked" ? b.moreHauntedThan : null,
   }));
 
-/** A DB row as mysql2 returns it: column name → value. */
+/** A DB row as node-postgres returns it: column name → value. */
 const asDbRow = (values: unknown[]) => Object.fromEntries(BUILDING_COLUMNS.map((c, i) => [c, values[i]]));
 
 describe("building rows", () => {
@@ -86,39 +90,71 @@ describe("building rows", () => {
   });
 });
 
-describe("datetimes", () => {
-  it("round-trips ISO instants through DATETIME(3) text, in UTC", () => {
+describe("neighborhood rows", () => {
+  it("round-trips, with ranked as a boolean column", () => {
     fc.assert(
-      fc.property(fc.date({ min: new Date("2000-01-01T00:00:00Z"), max: new Date("2099-12-31T23:59:59Z"), noInvalidDate: true }), (d) => {
-        const iso = d.toISOString();
-        const sql = toSqlDateTime(iso);
-        expect(sql).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$/);
-        expect(fromSqlDateTime(sql)).toBe(iso);
-      }),
+      fc.property(
+        fc.record({
+          ntaCode: fc.stringMatching(/^[A-Z]{2}\d{4}$/),
+          ntaName: fc.string({ maxLength: 60 }),
+          borough: fc.constantFrom("1", "2", "3", "4", "5"),
+          count: fc.nat(5000),
+          medianScore: fc.double({ min: 0, max: 1e6, noNaN: true, noDefaultInfinity: true }),
+          ranked: fc.boolean(),
+        }),
+        (n) => {
+          const row = neighborhoodToRow(n);
+          expect(typeof row[5]).toBe("boolean");
+          expect(rowToNeighborhood(Object.fromEntries(NEIGHBORHOOD_COLUMNS.map((c, i) => [c, row[i]])))).toEqual(n);
+        },
+      ),
     );
-  });
-
-  it("rejects an invalid instant", () => {
-    expect(() => toSqlDateTime("yesterday")).toThrow(InvalidRowError);
   });
 });
 
 describe("schema", () => {
-  it("swaps all three tables in one RENAME statement", () => {
-    expect(swapStatement(tableNames())).toBe(
-      "RENAME TABLE `building_metric` TO `building_metric_old`, `building_metric_next` TO `building_metric`, " +
-        "`nta_summary` TO `nta_summary_old`, `nta_summary_next` TO `nta_summary`, " +
-        "`ranking_meta` TO `ranking_meta_old`, `ranking_meta_next` TO `ranking_meta`",
+  const identArb = fc.stringMatching(/^[a-z][a-z0-9_]{0,39}$/);
+
+  it("accepts only safe schema names", () => {
+    fc.assert(fc.property(identArb, (s) => {
+      expect(assertSchemaName(s)).toBe(s);
+    }));
+    for (const bad of ["", "1t", "T", 't"x', "t;drop", "t.x", "a".repeat(41), "haunting\n"]) expect(() => assertSchemaName(bad)).toThrow(TypeError);
+  });
+
+  it("references only its own schema, in every statement", () => {
+    fc.assert(
+      fc.property(identArb, (s) => {
+        const all = [...createStable(s), ...createSwapped(s, ""), ...createSwapped(s, "_next"), ...swapStatements(s), dropNextStatement(s)];
+        for (const sql of all) {
+          const schemas = [...sql.matchAll(/"([a-z0-9_]+)"\."/g)].map((m) => m[1]);
+          expect(schemas.length).toBeGreaterThan(0);
+          expect(new Set(schemas)).toEqual(new Set([s]));
+        }
+      }),
     );
   });
 
   it("creates live tables only if missing, and _next tables fresh", () => {
-    expect(createSwapped(tableNames(), "").every((d) => d.startsWith("CREATE TABLE IF NOT EXISTS"))).toBe(true);
-    expect(createSwapped(tableNames(), "_next").every((d) => /^CREATE TABLE `\w+_next`/.test(d))).toBe(true);
+    const live = createSwapped("haunting", "");
+    const next = createSwapped("haunting", "_next");
+    expect(live.every((d) => /^create (table|index) if not exists /.test(d))).toBe(true);
+    expect(next.every((d) => /^create (table|index) "/.test(d) && d.includes("_next"))).toBe(true);
   });
 
-  it("accepts only safe table prefixes", () => {
-    expect(tableNames("t1abc_").buildingMetric).toBe("t1abc_building_metric");
-    for (const bad of ["1t_", "t;drop", "T_", "t`x", "a".repeat(30)]) expect(() => tableNames(bad)).toThrow(TypeError);
+  it("swaps each table by dropping the live one and renaming _next and its indexes into place", () => {
+    const sql = swapStatements("haunting");
+    for (const t of SWAPPED_TABLES) {
+      const drop = sql.indexOf(`drop table if exists "haunting"."${t}"`);
+      const rename = sql.indexOf(`alter table "haunting"."${t}_next" rename to "${t}"`);
+      expect(drop).toBeGreaterThanOrEqual(0);
+      expect(rename).toBeGreaterThan(drop);
+      expect(sql).toContain(`alter index "haunting"."${t}_next_pkey" rename to "${t}_pkey"`);
+    }
+    expect(sql).toContain(`alter index "haunting"."building_metric_next_nta_score" rename to "building_metric_nta_score"`);
+    // Every name a _next table creates is renamed back, so the next run can create them again.
+    const created = createSwapped("haunting", "_next").join("\n").match(/"[a-z_]+_next[a-z_]*"/g) ?? [];
+    const renamed = sql.join("\n").match(/"haunting"\."([a-z_]+_next[a-z_]*)" rename/g) ?? [];
+    expect(new Set(renamed.map((r) => r.match(/\."(.+)"/)?.[1]))).toEqual(new Set(created.map((c) => c.slice(1, -1))));
   });
 });

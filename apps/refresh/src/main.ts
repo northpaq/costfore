@@ -3,13 +3,13 @@
  *   node --env-file=<path>/.env dist/refresh.cjs
  * Exit code 0 when rankings were published, 1 otherwise.
  */
-import { configFromEnv, createMariaStore } from "@haunting/store";
+import { createStoreFromEnv } from "@haunting/store";
 import { runRefresh } from "./refresh";
 
 async function main(): Promise<number> {
   let store;
   try {
-    store = await createMariaStore(configFromEnv());
+    store = await createStoreFromEnv();
   } catch (err) {
     console.error(`Could not set up the database connection: ${err instanceof Error ? err.message : String(err)}`);
     return 1;
