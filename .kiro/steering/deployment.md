@@ -1,6 +1,6 @@
 # Deployment: AWS Amplify and Lambda
 
-Target: the new AWS Amplify (Pro plan) in account 779227446268, us-east-1, deployed from `northpaq/haunting-report` `main`. Spec: aws-platform (revision 2). The Hostinger deployment belongs to the hackathon repo `bliu9881/haunting-report` and is not changed from here.
+Target: the new AWS Amplify (Pro plan) in account 779227446268, us-east-1, deployed from `northpaq/before-you-sign` `main`. Spec: aws-platform (revision 2). The Hostinger deployment belongs to the hackathon repo `bliu9881/haunting-report` and is not changed from here.
 Sources: Amplify user guide (Next.js, quotas, PostgreSQL differences, connect to your database, permissions, environment variables, caching, custom firewall, configuration reference), RDS and Lambda docs, checked 2026-12-02.
 
 ## Local AWS work
