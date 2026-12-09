@@ -6,8 +6,8 @@ import { App } from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { checkConfig, RefreshStack, type RefreshConfig } from "../lib/refresh-stack.ts";
 
-const ACCOUNT = "779227446268";
-const REGION = "us-east-1";
+const ACCOUNT = "476932321065";
+const REGION = "us-east-2";
 const BRANCH = `arn:aws:amplifygen3:${REGION}:${ACCOUNT}:app/haunting-report/environment/production/branch/main`;
 const codeDir = mkdtempSync(join(tmpdir(), "lambda-"));
 writeFileSync(join(codeDir, "lambda.cjs"), "exports.handler = async () => {};");
@@ -122,7 +122,7 @@ describe("checkConfig", () => {
   });
 
   it("refuses a branch in another account or region", () => {
-    expect(() => checkConfig({ ...config, branchArn: BRANCH.replace(ACCOUNT, "111122223333") }, ACCOUNT, REGION)).toThrow(/must be in 779227446268 us-east-1/);
-    expect(() => checkConfig({ ...config, branchArn: BRANCH.replace(REGION, "us-west-2") }, ACCOUNT, REGION)).toThrow(/must be in/);
+    expect(() => checkConfig({ ...config, branchArn: BRANCH.replace(ACCOUNT, "111122223333") }, ACCOUNT, REGION)).toThrow(/must be in 476932321065 us-east-2/);
+    expect(() => checkConfig({ ...config, branchArn: BRANCH.replace(REGION, "us-east-1") }, ACCOUNT, REGION)).toThrow(/must be in/);
   });
 });

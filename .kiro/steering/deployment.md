@@ -1,10 +1,12 @@
 # Deployment: AWS Amplify and Lambda
 
-Target: the new AWS Amplify (Pro plan) in account 779227446268, us-east-1, deployed from `northpaq/homeholmes` `main`. Spec: aws-platform (revision 2). The Hostinger deployment belongs to the hackathon repo `bliu9881/haunting-report` and is not changed from here.
+Target: the new AWS Amplify (Pro plan) in account 476932321065 (your own, created 2026-12-09 through AWS's new sign-up; organization `o-poo0dfj1ot`, management account 566856298222), region **us-east-2**, deployed from `northpaq/homeholmes` `main`. Spec: aws-platform (revision 2). The Hostinger deployment belongs to the hackathon repo `bliu9881/haunting-report` and is not changed from here.
 Sources: Amplify user guide (Next.js, quotas, PostgreSQL differences, connect to your database, permissions, environment variables, caching, custom firewall, configuration reference), RDS and Lambda docs, checked 2026-12-02.
 
 ## Local AWS work
-- Every CLI, CDK and script call uses `AWS_PROFILE=predictif` (IAM user `brianl`). The root `.env` sets it; `infra/` scripts pass `--profile predictif`.
+- Every CLI, CDK and script call uses `AWS_PROFILE=northpaq` (IAM user `bl@northpaq.com`), default region us-east-2. The root `.env` sets it; `infra/` scripts pass `--profile northpaq`.
+- **Region rule:** the organization's service control policy `p-tcxt4sse` (AWS-managed, from the new sign-up) denies nearly everything in us-east-1 except global services (IAM, Route 53, CloudFront, ACM, WAF, billing, budgets, KMS, logs, STS, sign-in), allows only a few services in us-west-2, and denies all other regions except us-east-2. Run workloads in **us-east-2**; keep only global resources (WAF for CloudFront, ACM, Route 53) in us-east-1. Don't edit the policy.
+- The old account 779227446268 (profile `predictif`) belongs to a work organization (Predictif). Its app `before-you-sign` and preview database are to be deleted once the new account works, with the owner's yes.
 - AWS CLI 2.43.0 or later has `aws amplifygen3`. Installed: AWS's own package, `/usr/local/bin/aws` 2.43.3 (Homebrew's copy failed to upgrade on a python@3.15 symlink conflict). `aws amplifygen3 help` crashes ("list index out of range"); run a command group with no arguments to list its commands.
 - The Amplify Gen 3 agent skill is installed at user level (`~/.kiro/skills/aws-amplify`).
 
@@ -18,7 +20,7 @@ Sources: Amplify user guide (Next.js, quotas, PostgreSQL differences, connect to
 - **Scheduled work** goes in the refresh Lambda (EventBridge Scheduler), never a timer in the app. The Amplify backend has no scheduled jobs.
 
 ## Build
-- Amplify app **`before-you-sign`** (created 2026-12-02, `arn:aws:amplifygen3:us-east-1:779227446268:app/before-you-sign`), environments `preview` and `production`, backend created with the app. The name is permanent and is the `<name>.amplify.app` URL.
+- Amplify app: **not yet created in 476932321065.** Its name is permanent and is the `<name>.amplify.app` URL; it waits for the product name. The first app, `before-you-sign` in 779227446268 (us-east-1), proved the build, migration and database connection (aws-platform task 8).
 - `amplify.jsonc` at the repo root: `npm ci`, then `npm run build:amplify -w @haunting/web`, output `apps/web/.amplify`. `build:amplify` runs Amplify's Next.js adapter, which runs the package's own `build` script; keep that `next build` (the skill: a `build` script that calls the adapter is replaced by a bare `next build`).
 - `backupRetentionDays` is 1, Basic's limit; raise it to 7 after upgrading to Pro.
 - The adapter needs Node 22 or later; root `engines` says so.
@@ -45,7 +47,7 @@ Sources: Amplify user guide (Next.js, quotas, PostgreSQL differences, connect to
 
 ## Owner steps (aws-platform tasks 7 to 9)
 1. Buy Amplify Pro; leave overage off.
-2. Done: app `before-you-sign` and its backend exist. Connect Git only with the owner's yes, because pushes to `main` then deploy to production: `aws amplifygen3 app edit --app before-you-sign --git . --git-branch main`. Deploy to `preview` first (`aws amplifygen3 deploy --app before-you-sign`).
+2. Create the app in us-east-2 once the name is chosen (`aws amplifygen3 create --name <name>` from the repo root), then connect Git only with the owner's yes, because pushes to `main` then deploy to production. Deploy to `preview` first.
 3. Set the two secrets in `production`; create the SSM parameter.
 4. Add the firewall rate-limit rule (Security page; WAF protection pack in CLOUDFRONT scope, us-east-1) on `/api/building/*/summary`. Start it in Count mode. A custom protection pack replaces the managed firewall, so it must also contain the three AWS managed rule groups.
 5. After the first deploy, fill in `infra/cdk.json` context, review `npm run diff --prefix infra`, then `npm run deploy --prefix infra`, and confirm the SNS email.

@@ -1,5 +1,5 @@
 # Requirements: AWS Platform
-Move Haunting Report from Hostinger to AWS (account 779227446268, profile `predictif`, region us-east-1), and replace MariaDB with PostgreSQL. This repo (`northpaq/homeholmes`) continues past the hackathon; the Hostinger deployment stays with `bliu9881/haunting-report` and is not touched.
+Move Haunting Report from Hostinger to AWS (account 476932321065, profile `northpaq`, region us-east-2; first tried in 779227446268 / us-east-1, see deployment.md), and replace MariaDB with PostgreSQL. This repo (`northpaq/homeholmes`) continues past the hackathon; the Hostinger deployment stays with `bliu9881/haunting-report` and is not touched.
 Status: revision 2 approved 2026-12-02. Revision 1 (approved the same day) used Amplify Hosting with Aurora Serverless v2 and the RDS Data API. Task 1 found that the new AWS Amplify bundles a PostgreSQL database and a firewall, so D1, D2, D4 and D5 changed (design.md, "Task 1 findings").
 
 ## Decisions

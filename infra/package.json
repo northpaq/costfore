@@ -8,9 +8,9 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "synth": "cdk synth --profile predictif",
-    "diff": "cdk diff --profile predictif",
-    "deploy": "cdk deploy --profile predictif"
+    "synth": "cdk synth --profile northpaq",
+    "diff": "cdk diff --profile northpaq",
+    "deploy": "cdk deploy --profile northpaq"
   },
   "dependencies": {
     "aws-cdk-lib": "^2.278.0",
