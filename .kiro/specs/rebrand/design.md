@@ -1,4 +1,4 @@
-# Design: Rebrand to Home Holmes
+# Design: Rebrand to Costfore
 Implements requirements.md D1 to D6. Built with the `frontend-design` skill (`.kiro/skills/frontend-design`).
 
 ## Subject, audience, job
@@ -31,7 +31,7 @@ Contrast on `--paper` (computed 2026-12-09; the token test keeps it true, Requir
 ## Layout
 ```
  ┌───────────────────────────────────────────────┐
- │ [lens mark] Home Holmes                        │
+ │ [lens mark] Costfore                        │
  ├───────────────────────────────────────────────┤
  │ 1248 ST MARKS AVENUE          (Archivo Expanded)
  │ Brooklyn · tax lot 3-01361-0043 · Not this building? │
@@ -54,7 +54,9 @@ Contrast on `--paper` (computed 2026-12-09; the token test keeps it true, Requir
 - The strip: a 2 px graphite line, a short tick for the median, a brick dot for the building, labels below in 13 px. Its one motion: the dot slides from the left edge to its place once on first paint (500 ms), off under reduced motion.
 
 ## Logo
-A magnifying lens whose glass holds a single tax-lot outline (an irregular four-sided lot with a building footprint inside), drawn in ink with the footprint in brick. Solid fills, readable at 16 px. Lockup: the mark left of "Home Holmes" in Archivo semi-expanded 700. Files as today: `app/components/logo.tsx`, `app/icon.svg`, `app/apple-icon.png`, `app/opengraph-image.png`, `app/twitter-image.png`, rendered from `docs/brand/*.html`.
+(Superseded with the name change: the lens-and-lot mark was for Home Holmes. Costfore needs a new mark; task 7.)
+
+Was: a magnifying lens whose glass holds a single tax-lot outline (an irregular four-sided lot with a building footprint inside), drawn in ink with the footprint in brick. Solid fills, readable at 16 px. Lockup: the mark left of "Costfore" in Archivo semi-expanded 700. Files as today: `app/components/logo.tsx`, `app/icon.svg`, `app/apple-icon.png`, `app/opengraph-image.png`, `app/twitter-image.png`, rendered from `docs/brand/*.html`.
 - Rejected: a deerstalker hat or pipe (costume, the same trap as the séance), a house with a magnifier (the default real-estate icon).
 
 ## Review against the brief (skill step 2)

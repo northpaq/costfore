@@ -1,5 +1,5 @@
 # Design: Cost Report
-Implements requirements.md D1 to D7. Visual direction and name come from the rebrand spec (Home Holmes, the Sanborn sheet); the neighborhood strip is not on this page.
+Implements requirements.md D1 to D7. Visual direction and name come from the rebrand spec (Costfore, the Sanborn sheet); the neighborhood strip is not on this page.
 
 ## Data flow
 ```

@@ -1,12 +1,13 @@
-# Requirements: Rebrand to Home Holmes
-Turn the Kiroween "Haunting Report" into **Home Holmes**, a general-purpose building check for people about to rent, and later buy, in New York. The facts, sources and rules stay; the Halloween framing goes.
-Status: draft, 2026-12-09, awaiting owner approval of D1 to D6. Domain: homeholmes.com (available on 2026-12-09, owner to buy; trademark search not done).
+# Requirements: Rebrand to Costfore
+> Name changed 2026-12-09 from Home Holmes to **Costfore** (cost + fore): the product became a cost report for buyers (cost-report spec), and "Home Holmes" sat next to Mike Holmes's home-inspection brand. Domain costfore.com unregistered on 2026-12-09; trademark search not done.
+Turn the Kiroween "Haunting Report" into **Costfore**, a check of the costs a New York building may bring its buyer (cost-report spec), with the renter report kept alongside. The facts, sources and rules stay; the Halloween framing goes.
+Status: draft, 2026-12-09, awaiting owner approval of D1 to D6. Domain: costfore.com (available on 2026-12-09, owner to buy; trademark search not done).
 Out of scope: buyer features (sales, liens, certificates of occupancy), which need new datasets and their own spec (product.md). This spec only keeps the wording from shutting buyers out.
 
 ## Decisions
-**D1, name and address: Home Holmes, homeholmes.com.** Repo `northpaq/homeholmes`. The Amplify app keeps its permanent name `before-you-sign`; only its `.amplify.app` address shows it.
+**D1, name and address: Costfore, costfore.com.** Repo `northpaq/costfore`. The Amplify app keeps its permanent name `before-you-sign`; only its `.amplify.app` address shows it.
 
-**D2, voice: plain, with the detective idea in the name and logo only.** Section titles, the score and the summary use ordinary words ("Open violations", "Compared with nearby buildings", "Summary of the records"). No puns in the body, no "case closed". Reason: renters and buyers read this before a large decision; a theme in every heading would get in the way, which is what the séance framing risked too. Rejected: a full detective voice ("the evidence", "the suspect").
+**D2, voice: plain.** (Written for Home Holmes; the name no longer carries a detective idea, so the logo needs a new concept, task 7.) Section titles, the score and the summary use ordinary words ("Open violations", "Compared with nearby buildings", "Summary of the records"). No puns in the body, no "case closed". Reason: renters and buyers read this before a large decision; a theme in every heading would get in the way, which is what the séance framing risked too. Rejected: a full detective voice ("the evidence", "the suspect").
 
 **D3, the score in words: "trouble score" is dropped; the score is "violations per apartment".** The ranking line becomes "More violations per apartment than 91% of comparable buildings in Crown Heights (North). 262nd of 2,955." The five named levels (Peaceful to Cursed) are removed. The formula, window and ranks don't change (neighborhood-rankings D2, D3).
 - Alternative: keep five levels with neutral names (Low, Below average, Typical, High, Very high). Rejected because a level name adds a judgment the numbers already make, and "Very high" reads as a safety verdict, which product.md forbids.
@@ -19,7 +20,7 @@ Out of scope: buyer features (sales, liens, certificates of occupancy), which ne
 **D6, internal names change last.** `@haunting/*` packages, the `haunting` database schema, `lib/haunting.ts`, the MCP server name and tool descriptions are renamed in a final task, after the visible rebrand ships. The schema rename needs a migration and a coordinated refresh.
 
 ## Requirement 1: Name everywhere a visitor sees it
-1. THE site title, header lockup, page titles, Open Graph and Twitter cards, favicon, Apple icon and `metadataBase` SHALL say Home Holmes and point at https://homeholmes.com (until the domain is connected, the Amplify URL).
+1. THE site title, header lockup, page titles, Open Graph and Twitter cards, favicon, Apple icon and `metadataBase` SHALL say Costfore and point at https://costfore.com (until the domain is connected, the Amplify URL).
 2. No visitor-facing text SHALL use haunted, haunting, cursed, possessed, restless, medium, séance, spirit or ghost. A test SHALL scan rendered pages and API JSON for these words.
 3. THE disclaimer on every report SHALL stay: the data can lag or be incomplete, and this isn't legal advice, an inspection or a safety guarantee.
 
@@ -43,4 +44,4 @@ Out of scope: buyer features (sales, liens, certificates of occupancy), which ne
 3. Pages SHALL work from 320 px wide, with visible keyboard focus, and the strip's one motion SHALL be off under `prefers-reduced-motion`.
 
 ## Requirement 6: Internal names (D6)
-1. Packages SHALL be renamed `@homeholmes/*`, the schema `homeholmes` through a new migration, and the MCP server `homeholmes`, with tests and builds passing, and the old schema dropped only after a refresh has published into the new one.
+1. Packages SHALL be renamed `@costfore/*`, the schema `costfore` through a new migration, and the MCP server `costfore`, with tests and builds passing, and the old schema dropped only after a refresh has published into the new one.

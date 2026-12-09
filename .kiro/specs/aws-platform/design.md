@@ -3,7 +3,7 @@ Implements requirements.md revision 2, D1 to D5.
 
 ## Architecture
 ```
-GitHub northpaq/homeholmes (main)
+GitHub northpaq/costfore (main)
   └─ Amplify app, production environment, Pro plan
        ├─ build: Amplify Next.js adapter on apps/web
        ├─ CDN + firewall (rate-limit rule on the summary route)

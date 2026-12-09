@@ -2,7 +2,7 @@
 // migrations/ folder next to it is applied to the environment's database on every deployment.
 // Some `aws amplifygen3` commands rewrite this file and drop comments: keep a copy of the comments if you run them.
 {
-  "name": "before-you-sign",
+  "name": "costfore",
   "deploy": {
     // npm workspaces: install everything, so apps/web can use packages/core and packages/store.
     "install": "npm ci",
