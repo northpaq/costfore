@@ -1,5 +1,5 @@
 # Design: Cost Report
-Implements requirements.md D1 to D6. Visual direction and name come from the rebrand spec (Home Holmes, the Sanborn sheet); the neighborhood strip is not on this page.
+Implements requirements.md D1 to D7. Visual direction and name come from the rebrand spec (Home Holmes, the Sanborn sheet); the neighborhood strip is not on this page.
 
 ## Data flow
 ```
@@ -46,10 +46,30 @@ interface CostItem {
 - `sitemap.xml` from the table, split by borough (the 50,000-URL sitemap limit).
 - The renter dossier moves to `/building/[bbl]` unchanged and is linked from the report ("City records for renters").
 
+## Grounded chat (D7)
+```
+browser ─► POST /api/chat/<bbl>  { messages }   (no cookies, no account)
+  server:
+    1. budget check (Postgres, like summary_budget) and per-conversation cap
+    2. model call with tools:
+         get_report(bbl)           -> the stored cost_report row
+         get_records(bbl, kind)    -> rows from the nightly tables (energy, facade, fines, permits, CO)
+         lookup_rule(topic)        -> knowledge-base entry + its sources
+    3. loop until the model answers (at most 4 tool rounds, 20 s total, under the 60 s function limit)
+    4. check: every number and date in the answer appears in this turn's tool results; every sentence
+       has a citation id that matches a tool result. Drop failing sentences (reuses checkSummary's approach)
+    5. return { sentences: [{ text, citations }] } with Cache-Control: no-store
+```
+- Tools read only the stored nightly tables, so a chat never calls Socrata and a question costs one model conversation and a few indexed reads.
+- The building's address and type come from `get_report`, never from the request.
+- `packages/core/src/chat/`: pure pieces with tests: the tool schemas, the answer check (property: an answer whose numbers all come from tool results passes; adding any number not in them fails), and citation matching.
+- Knowledge base: `content/rules/*.md` in the repo, front matter with `topic`, `sources` (url, checked date), `reviewed_by`. Loaded at build time; `lookup_rule` matches by topic id, not free-text search, so the model can only fetch entries that exist.
+- Model: task 8 compares the existing Gemini key and Amazon Bedrock models on 20 real questions for accuracy (check pass rate), latency and cost per conversation.
+
 ## Copy examples
 - LL97 finding: "Based on its 2025 energy filing, this building is about 410 tons of carbon over its limit, which is about $110,000 a year now and about $370,000 a year from 2030." Question: "What is the board's plan for Local Law 97, and is the cost in the budget or reserve study?"
 - Not applicable: "Local Law 97 doesn't apply: the building is about 9,000 sq ft, under the 25,000 sq ft threshold."
 - Legal units: "The certificate of occupancy from 1962 allows 2 apartments; city tax records count 3." Question: "Can the seller show the third unit is legal, or plan for it not being rentable?"
 
 ## Out of scope for the first version
-Flood, sidewalk, tax liens and abatements, landmarks, LL152; unit-level data; accounts, alerts, payments; other cities.
+Flood, sidewalk, tax liens and abatements, landmarks, LL152; unit-level data; accounts, alerts, payments; other cities; chat across several buildings or neighborhoods.

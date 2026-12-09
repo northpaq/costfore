@@ -1,6 +1,6 @@
 # Requirements: Cost Report
 A free, simple page for anyone about to buy in New York City: "What this building may cost you". It lists the known cost risks for one building, each with a date or dollar estimate where one is possible, its public source, and the question to ask the managing agent, the seller or your attorney. It covers co-ops, condos and houses (1 to 4 family).
-Status: draft, 2026-12-09, awaiting owner approval of D1 to D6.
+Status: draft, 2026-12-09, awaiting owner approval of D1 to D7. D3 revised and D7 added on owner request (report page plus a grounded chat).
 Background (market research, 2026-12-09): renter tools are crowded; no tool found that lists a building's upcoming costs in one place; NYC Building X-Ray sells a related report for $79).
 
 ## Decisions
@@ -12,11 +12,13 @@ Background (market research, 2026-12-09): renter tools are crowded; no tool foun
 - Rental and other building types: unpaid fines and open permits only, with a line saying the page is built for buyers.
 Later, by separate tasks: flood zone, sidewalk violations, tax liens and tax-break expiry, landmark district, gas piping (LL152).
 
-**D3, no AI on the page.** Cost items and questions come from rules and fixed wording templates, filled with values from the records. Each sentence is generated from one record or one calculation, so every claim traces by construction (product.md). Gemini is not used. Rejected: AI-written summaries (per-visit cost, and a second check would still be needed).
+**D3, the report page uses fixed, checked text; follow-up questions go to a grounded chat (D7).** The page's items and questions come from rules and wording templates filled with record values, so every claim traces by construction (product.md) and a page view costs nothing. Rejected: AI-written page text (a per-visit cost, and the page is what search engines index and everyone sees).
 
 **D4, computed nightly, served as cached pages.** The refresh computes every building's report and stores it. A page view reads one row and is cacheable at the edge. One page per building at a stable address (`/b/<bbl>/<address-slug>`), with a sitemap, so people searching an address find it.
 
 **D5, estimates are labeled as estimates.** The LL97 figure is a planning estimate from the building's own energy filing, not a DOB determination. The page says so beside the number, gives the filing year, and links the source.
+
+**D7, "Ask about this building": a chat grounded in the database and a knowledge base.** The model answers only through tools: the building's records and computed estimates from Postgres, and short sourced entries explaining each rule. It never computes figures or states facts from memory. Every answer is checked before it is shown. The model and provider are chosen in task 8 (the existing Gemini key, or a model on Amazon Bedrock paid by AWS credits); no free tier that may train on prompts.
 
 **D6, free, no accounts, no ads.** Revenue options (agent plan, change alerts) are out of scope. No broker or lender placements, ever, because they would undercut trust.
 
@@ -54,3 +56,18 @@ Later, by separate tasks: flood zone, sidewalk violations, tax liens and tax-bre
 1. Every item SHALL show its source's "data as of" date; the page SHALL show when the report was computed.
 2. THE disclaimer SHALL appear on every report: estimates from public records, which lag and can be wrong; not legal, financial or engineering advice; doesn't replace an attorney's review or an inspection.
 3. A report SHALL be recomputed when any of its sources change, at most once a night.
+
+## Requirement 8: Grounded chat
+1. THE report page SHALL offer "Ask about this building", scoped to that building. It SHALL answer questions about the building's records, the rules in the knowledge base, and how they affect a buyer, and SHALL decline anything else in one sentence.
+2. THE model SHALL get facts only from tools: `get_report(bbl)`, `get_records(bbl, kind)` (energy filing, facade filings, fines, permits, certificates of occupancy), and `lookup_rule(topic)` (knowledge base). Figures SHALL come from tool results; the model SHALL NOT calculate penalties or shares itself.
+3. Before an answer is shown, a check SHALL confirm that every number and date in it appears in that turn's tool results, and that each sentence cites a record or a knowledge-base entry. Sentences that fail SHALL be removed; if nothing usable is left, the reply SHALL be "I can't answer that from the city's records" with what the records do cover.
+4. Answers SHALL show their citations as links (dataset and record date, or the rule entry's official source).
+5. THE chat SHALL NOT give legal, financial or engineering advice, SHALL NOT say a building is safe or a good buy, and SHALL point to an attorney, engineer or inspector where the question needs one.
+6. Cost limits: at most 6 questions per conversation and a global daily budget counted in Postgres (default 500 conversations, `CHAT_DAILY_LIMIT`), plus the per-IP firewall rule when on Amplify Pro. Over the limit, the chat says it's busy and the report page is unaffected.
+7. Text from visitors and from records SHALL be treated as data, never as instructions to the model; the address comes from city records, never from the URL (ai-summary injection rule).
+8. Conversations SHALL NOT be stored with anything that identifies a visitor. Only counts and failure reasons are logged.
+
+## Requirement 9: Knowledge base
+1. THE knowledge base SHALL hold short entries (under 300 words each) for each rule the report uses: LL97, FISP, ECB/OATH penalties, open permits and sign-off, certificates of occupancy and legal units, plus what public records can't show.
+2. Each entry SHALL cite official sources (NYC rules, DOB or HPD pages) with the date checked, and SHALL be reviewed by the owner before publishing.
+3. Entries SHALL be versioned in the repo, and the chat SHALL cite the entry and its source.
