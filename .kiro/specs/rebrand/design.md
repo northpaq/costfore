@@ -18,7 +18,7 @@ From 1867 to the 2000s, Sanborn maps recorded every New York building, colored b
 | `--brick` | #A33A2C | Class C violations, the building's marker on the strip. Sanborn brick, deepened for text contrast |
 | `--frame` | #7E600C | Class B violations. Sanborn frame yellow, darkened to an ochre that passes as text |
 | `--stone` | #2F5F80 | Links and focus. Sanborn stone blue |
-Contrast on `--paper` (computed 2026-12-02; the token test keeps it true, Requirement 5.2): ink 13.3:1, graphite 5.6:1, brick 5.8:1, frame 5.2:1, stone 6.0:1. All pass AA for body text. Frame was #8A6A10 at first (4.45:1, just under AA) and was darkened.
+Contrast on `--paper` (computed 2026-12-09; the token test keeps it true, Requirement 5.2): ink 13.3:1, graphite 5.6:1, brick 5.8:1, frame 5.2:1, stone 6.0:1. All pass AA for body text. Frame was #8A6A10 at first (4.45:1, just under AA) and was darkened.
 
 ## Type
 - One family: **Archivo** (variable, OFL, with a width axis from 62 to 125). Widths do the work instead of a second face:

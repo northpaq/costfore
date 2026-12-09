@@ -1,7 +1,7 @@
 # Tasks: Rebrand to Home Holmes
 Order: the visible rebrand first, behind tests that catch leftover theme words and weak contrast; internal names last (D6). Tasks marked **(owner)** need the owner.
 
-- [x] 0. Repo renamed `northpaq/homeholmes` (2026-12-02); old names `haunting-report` and `before-you-sign` redirect
+- [x] 0. Repo renamed `northpaq/homeholmes` (2026-12-09); old names `haunting-report` and `before-you-sign` redirect
 - [ ] 1. **(owner)** Approve D1 to D6. Run a trademark search for "Home Holmes" (USPTO). Buy homeholmes.com (Route 53, $16 a year, privacy protection on)
 - [ ] 2. Guard tests first: the banned-word scan over rendered pages and API JSON (fails today), and the contrast test over the new tokens
 - [ ] 3. Tokens, Archivo, and `design-system.md` rewritten for the Sanborn sheet; haunted-design spec marked superseded

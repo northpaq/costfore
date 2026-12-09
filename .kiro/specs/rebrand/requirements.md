@@ -1,6 +1,6 @@
 # Requirements: Rebrand to Home Holmes
 Turn the Kiroween "Haunting Report" into **Home Holmes**, a general-purpose building check for people about to rent, and later buy, in New York. The facts, sources and rules stay; the Halloween framing goes.
-Status: draft, 2026-12-02, awaiting owner approval of D1 to D6. Domain: homeholmes.com (available on 2026-12-02, owner to buy; trademark search not done).
+Status: draft, 2026-12-09, awaiting owner approval of D1 to D6. Domain: homeholmes.com (available on 2026-12-09, owner to buy; trademark search not done).
 Out of scope: buyer features (sales, liens, certificates of occupancy), which need new datasets and their own spec (product.md). This spec only keeps the wording from shutting buyers out.
 
 ## Decisions
