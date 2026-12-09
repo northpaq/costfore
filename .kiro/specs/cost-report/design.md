@@ -6,16 +6,16 @@ Implements requirements.md D1 to D7. Visual direction and name come from the reb
 nightly refresh (Lambda, existing)
   ├─ rankings, as today
   └─ cost reports:
-       1. PLUTO           building class, floors, units, floor area   (existing pull, more fields)
+       1. PLUTO           building class, floors, units, floor area, firm07_flag, pfirm15_flag (existing pull, more fields)
        2. LL84            energy use by fuel, floor area by type       5zyy-y8am
        3. FISP filings    result, cycle, filing date                   xubg-57si
-       4. ECB/OATH        open violations, balance due                 (task 1: confirm dataset)
-       5. DOB permits/jobs open or not signed off                       (existing sources, plus DOB NOW jobs)
-       6. Certificates of occupancy (BIS and DOB NOW)                    (task 1: confirm datasets)
+       4. DOB ECB         active violations, balance due               6bgk-3dad
+       5. DOB jobs        BIS ic3t-wcy2, DOB NOW w9ak-ipjd: permit issued, not signed off
+       6. Certificates of occupancy  BIS bs8b-p36w, DOB NOW pkdm-hqz6 (2012 onward; units only)
        7. compute items per building (pure), write cost_report rows
 web: /b/<bbl>/<slug> reads one row, renders, Cache-Control: public, s-maxage=86400
 ```
-Dataset IDs marked "task 1" are not verified. Each source gets a probe like docs/data-sources.md: fields, join key (BBL or BIN), row counts, timing, quirks.
+All dataset IDs were probed in task 1 (docs/data-sources.md, "Cost report probes"). FEMA's NFHL service refused connections from the laptop on 2026-12-09; PLUTO's flood flags replace it for the first version. Zone type and base flood elevation would need NFHL, probed from AWS later.
 
 ## Pure core (`packages/core/src/costs/`)
 - `building-type.ts`: PLUTO building class to `coop | condo | house | rental | other`. Houses are classes A and B (and S0-S2 with 1-4 units); condos R; co-ops by class (C6, C8, D0, D4) and, when known, the DOF co-op indicator. Unit-tested on real class codes.
@@ -26,7 +26,7 @@ Dataset IDs marked "task 1" are not verified. Each source gets a probe like docs
 
 ```ts
 interface CostItem {
-  kind: "ll97" | "facade" | "money_owed" | "open_work" | "legal_units";
+  kind: "ll97" | "facade" | "money_owed" | "open_work" | "flood" | "units";
   state: "finding" | "not_applicable" | "missing_record" | "clear";
   finding: string;                 // one sentence
   figure?: { dollarsPerYear?: number; date?: string; count?: number };
@@ -69,7 +69,8 @@ browser ─► POST /api/chat/<bbl>  { messages }   (no cookies, no account)
 ## Copy examples
 - LL97 finding: "Based on its 2025 energy filing, this building is about 410 tons of carbon over its limit, which is about $110,000 a year now and about $370,000 a year from 2030." Question: "What is the board's plan for Local Law 97, and is the cost in the budget or reserve study?"
 - Not applicable: "Local Law 97 doesn't apply: the building is about 9,000 sq ft, under the 25,000 sq ft threshold."
-- Legal units: "The certificate of occupancy from 1962 allows 2 apartments; city tax records count 3." Question: "Can the seller show the third unit is legal, or plan for it not being rentable?"
+- Flood: "Part of this lot is in the high-risk flood area on FEMA's 2015 preliminary map, but not on the 2007 map that lenders use today." Question: "Can you get a flood insurance quote and an elevation certificate before making an offer?"
+- Units: "The 2016 certificate of occupancy allows 2 apartments; city tax records count 3." Question: "Can the seller show the third unit is legal, or plan for it not being rentable?"
 
 ## Out of scope for the first version
-Flood, sidewalk, tax liens and abatements, landmarks, LL152; unit-level data; accounts, alerts, payments; other cities; chat across several buildings or neighborhoods.
+Flood zone types and base flood elevations, stormwater flood maps, sidewalk, tax liens and abatements, landmarks, LL152; unit-level data; accounts, alerts, payments; other cities; chat across several buildings or neighborhoods.

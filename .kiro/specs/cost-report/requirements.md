@@ -8,9 +8,9 @@ Background (market research, 2026-12-09): renter tools are crowded; no tool foun
 
 **D2, what's in the first version.** By building type, from PLUTO's building class:
 - Co-ops and condos: carbon fines (LL97, now and from 2030), facade (last FISP result and next cycle), unpaid fines and open permits.
-- Houses: open permits and work not signed off, and legal units (the certificate of occupancy against the units PLUTO records).
+- Houses: open permits (issued but never signed off), unpaid fines, and the flood zone. A unit-count difference is added only when a certificate of occupancy or a DOB job filing records units (owner decision 2026-12-09, after task 1 found only 12% of houses have a certificate of occupancy in open data).
 - Rental and other building types: unpaid fines and open permits only, with a line saying the page is built for buyers.
-Later, by separate tasks: flood zone, sidewalk violations, tax liens and tax-break expiry, landmark district, gas piping (LL152).
+Later, by separate tasks: sidewalk violations, tax liens and tax-break expiry, landmark district, gas piping (LL152).
 
 **D3, the report page uses fixed, checked text; follow-up questions go to a grounded chat (D7).** The page's items and questions come from rules and wording templates filled with record values, so every claim traces by construction (product.md) and a page view costs nothing. Rejected: AI-written page text (a per-visit cost, and the page is what search engines index and everyone sees).
 
@@ -48,9 +48,11 @@ Later, by separate tasks: flood zone, sidewalk violations, tax liens and tax-bre
 1. THE item SHALL show unpaid ECB/OATH penalty balances in dollars, the number of open violations they come from, and the oldest one's date.
 2. THE item SHALL show permits or jobs that are open or not signed off, how old they are, and what work they describe.
 
-## Requirement 6: Legal units, houses
-1. THE item SHALL compare the dwelling units on the latest certificate of occupancy with the residential units in PLUTO, and SHALL flag a difference in either direction.
-2. WHEN no certificate of occupancy is on file (common for older houses), THE item SHALL say so and suggest asking the seller for proof of legal use (for example a letter of no objection), without implying the use is illegal.
+## Requirement 6: Houses
+1. Open work: THE item SHALL list permits that were issued and never signed off (BIS jobs in permit-issued states, DOB NOW filings with a permit and no letter of completion), with the work described, the permit date, and how long it has been open. Applications that never reached a permit (disapproved, withdrawn, pre-filing) SHALL NOT count as open work.
+2. Flood zone: THE item SHALL say whether part of the lot is in the 1% annual chance floodplain on FEMA's effective 2007 map and on the 2015 preliminary map (PLUTO `firm07_flag`, `pfirm15_flag`), and SHALL explain the difference in one line: the effective map decides when lenders require flood insurance on federally backed mortgages; the preliminary map is stricter and is used in the city's building code. It SHALL say the flag covers part of the lot, not necessarily the building, and SHALL NOT estimate an insurance premium. Question: ask for a flood insurance quote and an elevation certificate before the offer.
+3. WHEN neither map includes the lot, THE item SHALL say so and add that floods happen outside these areas, without calling the house safe from flooding.
+4. Units: WHEN a certificate of occupancy (BIS or DOB NOW) or a DOB job filing records dwelling units, and that number differs from PLUTO's residential units, THE page SHALL add an item stating both numbers, their sources and dates, and the question to ask the seller (proof of legal use). With no such record, no unit item is shown.
 
 ## Requirement 7: Freshness and trust
 1. Every item SHALL show its source's "data as of" date; the page SHALL show when the report was computed.
