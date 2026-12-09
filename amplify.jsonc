@@ -2,15 +2,16 @@
 // migrations/ folder next to it is applied to the environment's database on every deployment.
 // Some `aws amplifygen3` commands rewrite this file and drop comments: keep a copy of the comments if you run them.
 {
-  "name": "haunting-report",
+  "name": "before-you-sign",
   "deploy": {
     // npm workspaces: install everything, so apps/web can use packages/core and packages/store.
     "install": "npm ci",
-    "build": "npm run build -w @haunting/web",
+    // The adapter runs apps/web's own `build` script (`next build`) and packages the output.
+    "build": "npm run build:amplify -w @haunting/web",
     "output_directory": "apps/web/.amplify"
   },
   "backend": {
-    // 1 capacity unit is plenty for rankings lookups; Pro keeps backups up to 7 days.
-    "database": { "maxBackendCapacityUnits": 1, "backupRetentionDays": 7 }
+    // 1 capacity unit is plenty for rankings lookups. Basic allows 1 day of backups; raise to 7 after upgrading to Pro.
+    "database": { "maxBackendCapacityUnits": 1, "backupRetentionDays": 1 }
   }
 }

@@ -5,11 +5,11 @@
   "license": "MIT",
   "scripts": {
     "dev": "node --env-file-if-exists=../../.env ../../node_modules/next/dist/bin/next dev",
-    "build": "adapter-nextjs build",
+    "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build:next": "next build"
+    "build:amplify": "adapter-nextjs build"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "^5.3.0",
