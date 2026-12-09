@@ -1,0 +1,11 @@
+# Tasks: Cost Report
+Order: confirm the data first (it decides what's possible), then pure core with property tests, then refresh and storage, then the page. Tasks marked **(owner)** need the owner.
+
+- [ ] 0. **(owner)** Approve D1 to D6
+- [ ] 1. Data probes, recorded in docs/data-sources.md: LL84 `5zyy-y8am` (fields per fuel, floor area by type, latest year, coverage of co-ops and condos), FISP `xubg-57si` (result codes, cycles), ECB/OATH balances, DOB NOW jobs and BIS jobs sign-off status, certificates of occupancy (BIS and DOB NOW), PLUTO building class and co-op indicator. For each: join key, row counts, timing, quirks. Stop and report if certificates of occupancy can't be matched to lots
+- [ ] 2. Pure core: `building-type.ts`, `ll97.ts` (factors from 1 RCNY 103-14 with property tests and the rule's examples), `fisp.ts`, `items.ts`, `wording.ts`
+- [ ] 3. Source adapters in packages/core with fixtures, normalized at the edge (data-conventions)
+- [ ] 4. Refresh: compute and publish `cost_report` with the ranking tables; new migration; timing inside the Lambda deadline
+- [ ] 5. Web: single input (address or StreetEasy link), `/b/[bbl]/[slug]`, renter dossier kept at `/building/[bbl]`, sitemap, edge caching
+- [ ] 6. Demand check before polishing: reports for 20 buildings now for sale (co-ops, condos, houses), shown to a few buyers and buyer's agents. **(owner)** picks who
+- [ ] 7. Deploy to preview, check on phone and desktop with screenshots, then production with the owner's yes
