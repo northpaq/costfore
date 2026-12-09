@@ -1,0 +1,6 @@
+# Left out of `aws amplifygen3 deploy` uploads (on top of .gitignore). Local tooling, not app source.
+.claude/
+.vscode/
+video/
+docs/brand/
+infra/
