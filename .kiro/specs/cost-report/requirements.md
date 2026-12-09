@@ -1,6 +1,6 @@
 # Requirements: Cost Report
 A free, simple page for anyone about to buy in New York City: "What this building may cost you". It lists the known cost risks for one building, each with a date or dollar estimate where one is possible, its public source, and the question to ask the managing agent, the seller or your attorney. It covers co-ops, condos and houses (1 to 4 family).
-Status: draft, 2026-12-09, awaiting owner approval of D1 to D7. D3 revised and D7 added on owner request (report page plus a grounded chat).
+Status: approved 2026-12-09, D1 to D7. D3 revised and D7 added on owner request (report page plus a grounded chat).
 Background (market research, 2026-12-09): renter tools are crowded; no tool found that lists a building's upcoming costs in one place; NYC Building X-Ray sells a related report for $79).
 
 ## Decisions

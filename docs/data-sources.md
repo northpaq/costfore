@@ -119,3 +119,21 @@ From the laptop with `SOCRATA_APP_TOKEN`, against local PostgreSQL 17. NYC Open 
 - The Brooklyn violations aggregate alone took 241 s by curl the same night (5.8 MB), against 14 s on 2026-11-25.
 - Publishing is not the slow part: 172,630 buildings load and swap in 0.7 s locally.
 - After the change to query all five boroughs at once: run 3 and run 4 failed on HTTP 503 (PLUTO). Run 5 (2026-12-03, 05:00 UTC, 13-minute deadline as on Lambda) succeeded in 383.8 s: crosswalk 6 s, PLUTO 47.7 s, violations 162.0 s (318,628 rows), complaints 145.5 s (97,780), evictions 8.4 s (21,560); assembled 172,630 buildings in 0.2 s and published in 0.7 s. Unmatched counts (BBLs not in the PLUTO pull): violations 157,615, complaints 129,921, evictions 7,715.
+
+## Cost report probes (cost-report task 1, 2026-12-09)
+Run from a laptop without an app token. Samples are random offsets into PLUTO, so the percentages are estimates.
+
+| Dataset | ID | Rows | Join key | What matters |
+|---|---|---|---|---|
+| LL84 energy and water, 2023 to present | `5zyy-y8am` | 146,275 (report years 2022–2025; 43,016 for 2025) | `nyc_borough_block_and_lot`, often several BBLs joined by `;` (with or without spaces); `nyc_building_identification` the same | Every fuel in kBtu, grid electricity, district steam, GFA per property use type (`multifamily_housing_gross`, `office_gross_floor_area_ft`, ...) and the reported GHG totals. Values can be "Not Available". 29,152 of 2025's filings are Multifamily Housing |
+| DOB NOW: Safety, facades | `xubg-57si` | 87,942 | `bin`; `borough` (name) + `block` + `lot` unpadded (`134`, `25`) | `filing_status` SAFE 28,326, SWARMP 24,606, No Report Filed 19,811, UNSAFE 15,199; `cycle` 6 to 10; penalty amounts (`late_filing_amt`, `failure_to_file_amt`, `failure_to_correct_amt`) |
+| DOB ECB violations | `6bgk-3dad` | 1,849,708 (31 s to count) | `boro` + `block` + `lot` zero-padded (`06752`, `0060`); `bin` | `ecb_violation_status` ACTIVE 284,903; 89,853 active with a balance, $564.8 million owed in total; `balance_due` is text, cast before comparing; dates `YYYYMMDD` |
+| OATH hearings | `jz4z-kudi` | 22.3 million | borough + block + lot | All agencies; larger and slower than ECB. Not needed while ECB covers DOB penalties |
+| DOB certificates of occupancy (BIS) | `bs8b-p36w` | 143,390 | `bbl`, `bin` | **Issued 2012 onward only**; `pr_dwelling_unit` |
+| DOB NOW certificates of occupancy | `pkdm-hqz6` | 85,213 | `bbl`, `bin` | `number_of_dwelling_units`, `c_of_o_status`; issuance date as `MM/DD/YY h:mm:ss AM` |
+| DOB job filings (BIS) | `ic3t-wcy2` | 3,093,430 | `bbl` | `job_status` X signed off (1.86 million), R/Q permit issued, plus plan-exam states; `existing_dwelling_units`, `proposed_dwelling_units` |
+| DOB NOW: Build job filings | `w9ak-ipjd` | 992,807 | `bin`, borough + block + lot | `filing_status` LOC Issued (letter of completion) 391,163, Permit Entire 194,790, Approved, Objections, ... |
+
+Coverage checks:
+- **Large co-ops and condos (PLUTO class R, or C6/C8/D0/D4, 25,000 sq ft and up), 200 lots:** 173 (86%) appear in a 2025 LL84 filing (condos 86 of 100, co-ops 87 of 100). Of the 121 over six floors, 108 (89%) have a facade filing when matched by unpadded block and lot (the probe left out borough; the adapter must include it).
+- **Houses (PLUTO class A or B), 300 lots, median year built 1925:** only **35 (12%)** have a certificate of occupancy in either open dataset, because they start in 2012. 100 (33%) have a BIS job filing that records existing dwelling units. 77 (26%) have an alteration, new-building or demolition job not signed off (this counts disapproved and abandoned applications too; the adapter must separate "permit issued, never signed off").
